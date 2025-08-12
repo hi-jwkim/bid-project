@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="RoleDAO">
+
+	<sql id="roleColumns">
+		ROLE_KEY	as	roleKey		,
+		ROLE_CD		as	roleCd		,
+		ROLE_NM		as	roleNm		,
+		MEMO		as	memo		,
+		UPDUSER		as	upduser		,
+		UPDDATE		as	upddate		,
+		REGUSER		as	reguser		,
+		REGDATE		as	regdate
+	</sql>
+
+	<select id="roleLst" parameterType="dexcore.cmmn.vo.RoleVO" resultType="dexcore.cmmn.vo.RoleVO">
+		SELECT
+			<include refid="roleColumns" />
+		FROM
+			DC_CMMN_ROLE
+		ORDER BY
+			REGDATE DESC
+	</select>
+
+	<select id="roleSel" parameterType="dexcore.cmmn.vo.RoleVO" resultType="dexcore.cmmn.vo.RoleVO">
+		SELECT
+			<include refid="roleColumns" />
+		FROM
+			DC_CMMN_ROLE
+		WHERE
+			ROLE_KEY	=	#{roleKey}
+	</select>
+
+	<select id="roleCnt" parameterType="dexcore.cmmn.vo.RoleVO" resultType="int">
+		SELECT
+			COUNT(1)	as	totalCnt
+		FROM
+			DC_CMMN_ROLE A
+		WHERE
+			LOWER(A.ROLE_CD)	=  LOWER(#{roleCd})
+	</select>
+
+	<insert id="roleIns" parameterType="dexcore.cmmn.vo.RoleVO">
+		INSERT INTO
+			DC_CMMN_ROLE
+			(
+				ROLE_KEY	,
+				ROLE_CD		,
+				ROLE_NM		,
+				MEMO		,
+				UPDUSER		,
+				UPDDATE		,
+				REGUSER		,
+				REGDATE
+			)
+		VALUES(
+			#{roleKey}		,
+			#{roleCd}		,
+			#{roleNm}		,
+			#{memo}			,
+			#{upduser}		,
+			SYSTIMESTAMP	,
+			#{reguser}		,
+			SYSTIMESTAMP
+		)
+	</insert>
+
+	<update id="roleUpd" parameterType="dexcore.cmmn.vo.RoleVO">
+		UPDATE
+			DC_CMMN_ROLE
+		SET
+			ROLE_NM		=	#{roleNm}		,
+			MEMO		=	#{memo}			,
+			UPDUSER		=	#{upduser}		,
+			UPDDATE		=	SYSTIMESTAMP
+		WHERE
+			ROLE_KEY	=	#{roleKey}
+	</update>
+
+	<delete id="roleDel" parameterType="dexcore.cmmn.vo.RoleVO">
+		DELETE FROM
+			DC_CMMN_ROLE
+		WHERE
+			ROLE_KEY	=	#{roleKey}
+	</delete>
+
+</mapper>

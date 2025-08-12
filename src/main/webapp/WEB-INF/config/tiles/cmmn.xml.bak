@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE tiles-definitions PUBLIC
+     "-//Apache Software Foundation//DTD Tiles Configuration 3.0//EN"
+     "http://tiles.apache.org/dtds/tiles-config_3_0.dtd">
+<tiles-definitions>
+
+	<!--	menu	-->
+	<definition name="cmmn.menu.lst" extends="default">
+		<put-attribute name="title"         value="메뉴 관리" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/cmmn/menu/javascript/menuLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/cmmn/menu/menuLst.jsp" />
+	</definition>
+
+	<!--	role	-->
+	<definition name="cmmn.role.lst" extends="default">
+		<put-attribute name="title"         value="권한 관리" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/cmmn/role/javascript/roleLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/cmmn/role/roleLst.jsp" />
+	</definition>
+
+	<!--	authority	-->
+	<definition name="cmmn.authority.lst" extends="default">
+		<put-attribute name="title"         value="권한 관리" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/cmmn/authority/javascript/authorityLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/cmmn/authority/authorityLst.jsp" />
+	</definition>
+
+
+
+	<!--	code	-->
+	<definition name="cmmn.code.group.lst" extends="default">
+		<put-attribute name="title"         value="코드 관리" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/cmmn/code/javascript/codeGroupLst_JS.jsp" />
+		<put-attribute name="body"			value="/WEB-INF/jsp/dexcore/mngr/cmmn/code/codeGroupLst.jsp" />
+	</definition>
+
+	<definition name="cmmn.code.group.sel" extends="default">
+		<put-attribute name="title"         value="코드 관리" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/cmmn/code/javascript/codeGroupSel_JS.jsp" />
+		<put-attribute name="body"			value="/WEB-INF/jsp/dexcore/mngr/cmmn/code/codeGroupSel.jsp" />
+	</definition>
+
+	<!--	error	-->
+	<definition name="cmmn.error" extends="none_sider">
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/cmmn/error/javascript/error_JS.jsp" />
+		<put-attribute name="body"			value="/WEB-INF/jsp/dexcore/cmmn/error/error.jsp" />
+	</definition>
+
+	<!-- 	handling item	 -->
+	<definition name="cmmn.handling.item.lst" extends="default">
+		<put-attribute name="title"         value="취급항목" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/cmmn/handlingItem/javascript/handlingItemLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/cmmn/handlingItem/handlingItemLst.jsp" />
+	</definition>
+
+	<definition name="cmmn.handling.item.none.lst" extends="none">
+		<put-attribute name="title"         value="취급항목" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/common/layout/javascript.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/cmmn/handlingItem/handlingItemNoneLst.jsp" />
+	</definition>
+
+	<definition name="cmmn.calendar.index" extends="none">
+		<put-attribute name="title"         value="달력" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/cmmn/calendar/javascript/calendarIndex_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/cmmn/calendar/calendarIndex.jsp" />
+	</definition>
+
+</tiles-definitions>

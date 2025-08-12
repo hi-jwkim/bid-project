@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<taglib xmlns="http://java.sun.com/xml/ns/j2ee"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://java.sun.com/xml/ns/j2ee/web-jsptaglibrary_2_0.xsd" version="2.0">
+	
+    <tlib-version>1.0</tlib-version>
+    <jsp-version>1.2</jsp-version>
+
+	<function>
+		<name>isExist</name>
+		<function-class>
+			dexcore.common.taglib.FileTaglib
+		</function-class>
+		<function-signature>
+			boolean isExist(java.lang.String, java.lang.String, java.lang.String)
+		</function-signature>
+	</function>
+
+	<function>
+		<name>isAnalysisExist</name>
+		<function-class>
+			dexcore.common.taglib.FileTaglib
+		</function-class>
+		<function-signature>
+			boolean isAnalysisExist(java.lang.String, java.lang.String, java.lang.String)
+		</function-signature>
+	</function>
+
+	<function>
+		<name>fileBaseNm</name>
+		<function-class>
+			dexcore.common.taglib.FileTaglib
+		</function-class>
+		<function-signature>
+			boolean fileBaseNm(java.lang.String)
+		</function-signature>
+	</function>
+
+	<function>
+		<name>fileExtension</name>
+		<function-class>
+			dexcore.common.taglib.FileTaglib
+		</function-class>
+		<function-signature>
+			boolean fileExtension(java.lang.String)
+		</function-signature>
+	</function>
+
+	<function>
+		<name>fileExts</name>
+		<function-class>
+			dexcore.common.taglib.FileTaglib
+		</function-class>
+		<function-signature>
+			String fileExts(java.lang.String, java.lang.String)
+		</function-signature>
+	</function>
+
+	<function>
+		<name>readableByteCount</name>
+		<function-class>
+			dexcore.common.taglib.FileTaglib
+		</function-class>
+		<function-signature>
+			String readableByteCount(long)
+		</function-signature>
+	</function>
+	
+</taglib>

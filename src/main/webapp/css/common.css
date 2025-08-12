@@ -1,0 +1,32 @@
+
+textarea  {
+    width:100%;
+}
+table.custom {
+    table-layout:fixed;
+    overflow:hidden;
+    word-break:break-all;
+    font-size:10pt;
+}
+
+
+.scrollable-data {
+    max-height:400px;
+    overflow-y:scroll;
+}
+
+.hte-button-75 {
+    width: 75px;
+}
+
+.hte-button-100 {
+    width: 100px;
+}
+
+.hte-button-115 {
+    width: 115px;
+}
+
+.hte-button-135 {
+    width: 135px;
+}

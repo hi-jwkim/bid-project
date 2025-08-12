@@ -1,0 +1,396 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="HandlingItemDAO">
+
+	<sql id="handlingItemColumns">
+		CTGR_ID					as	ctgrId				,
+		CTGR_UP_ID				as	ctgrUpId			,
+		CTGR_NM					as	ctgrNm				,
+		ORDERS					as	orders				,
+		DEL_YN					as	delYn				,
+		UPDUSER					as	upduser				,
+		UPDDATE					as	upddate				,
+		REGUSER					as	reguser				,
+		REGDATE					as	regdate
+	</sql>
+
+	<select id="handlingItemLst" parameterType="dexcore.cmmn.vo.HandlingItemVO" resultType="dexcore.cmmn.vo.HandlingItemVO">
+		SELECT
+			LEVEL 								as	lvl					, 
+			CTGR_ID								as	ctgrId				,
+			CTGR_UP_ID							as	ctgrUpId			,
+			CTGR_NM								as	ctgrNm				,
+			ORDERS								as	orders				,
+			DEL_YN								as	delYn				,
+			UPDUSER								as	upduser				,
+			UPDDATE								as	upddate				,
+			REGUSER								as	reguser				,
+			REGDATE								as	regdate				,
+			CONNECT_BY_ISLEAF					as	isLeaf				,
+			SYS_CONNECT_BY_PATH(ORDERS,'-') 	as	ctgrNoPath			,
+			SYS_CONNECT_BY_PATH(CTGR_NM,' / ') 	as	ctgrNmPath
+		FROM
+			DC_CMMN_HANDLING_ITEM A
+		WHERE
+			DEL_YN		= 'N'			AND
+			<choose>
+				<when test="@org.apache.commons.lang3.StringUtils@isEmpty(ctgrUpId)">
+					CTGR_UP_ID IS NULL
+				</when>
+				<otherwise>
+					CTGR_UP_ID	= #{ctgrUpId}			
+				</otherwise>
+			</choose>
+		START WITH 
+			CTGR_UP_ID IS NULL
+		CONNECT BY PRIOR 
+			CTGR_ID = CTGR_UP_ID
+			AND DEL_YN = 'N'
+		ORDER BY 
+			ORDERS ASC
+	</select>
+
+	<select id="handlingItemPathLst" parameterType="dexcore.cmmn.vo.HandlingItemVO" resultType="dexcore.cmmn.vo.HandlingItemVO">
+		<!-- HandlingItemDAO.handlingItemPathLst -->
+		SELECT 
+			LEVEL 				as	lvl			,
+			CTGR_ID				as	ctgrId		,
+			CTGR_UP_ID			as	ctgrUpId	,
+			CTGR_NM				as	ctgrNm		,
+			ORDERS				as	orders		,
+			DEL_YN				as	delYn		,
+			CONNECT_BY_ISLEAF	as	isLeaf
+		FROM 
+			DC_CMMN_HANDLING_ITEM
+		START WITH 
+			CTGR_ID		= #{ctgrId}
+		CONNECT BY PRIOR 
+			CTGR_UP_ID	= CTGR_ID
+			AND DEL_YN = 'N'
+		ORDER BY 
+			LVL DESC
+	</select>
+
+	<select id="handlingItemEntiretyLst" parameterType="dexcore.cmmn.vo.HandlingItemVO" resultType="dexcore.cmmn.vo.HandlingItemVO">
+		SELECT
+			LEVEL 								as	lvl			, 
+			CTGR_ID								as	ctgrId		,
+			CTGR_UP_ID							as	ctgrUpId	,
+			CTGR_NM								as	ctgrNm		,
+			ORDERS								as	orders		,
+			UPDUSER								as	upduser		,
+			UPDDATE								as	upddate		,
+			REGUSER								as	reguser		,
+			REGDATE								as	regdate		,
+			CONNECT_BY_ISLEAF					as	isLeaf		,
+			SYS_CONNECT_BY_PATH(ORDERS,'-')	 	as	ctgrNoPath	,
+			SYS_CONNECT_BY_PATH(CTGR_NM,' / ')	as	ctgrNmPath
+		FROM
+			DC_CMMN_HANDLING_ITEM A
+		WHERE
+			DEL_YN		!= 'Y'
+		START WITH 
+			CTGR_UP_ID IS NULL
+		CONNECT BY PRIOR 
+			CTGR_ID = CTGR_UP_ID
+			AND DEL_YN = 'N'
+		ORDER 
+			SIBLINGS BY ORDERS
+	</select>
+
+
+	<select id="handlingItemReverseEntiretyLst" parameterType="dexcore.cmmn.vo.HandlingItemVO" resultType="dexcore.cmmn.vo.HandlingItemVO">
+		SELECT * FROM (
+			SELECT * FROM (
+				SELECT
+					LEVEL 								as	lvl			, 
+					CTGR_ID								as	ctgrId		,
+					CTGR_UP_ID							as	ctgrUpId	,
+					CTGR_NM								as	ctgrNm		,
+					ORDERS								as	orders		,
+					UPDUSER								as	upduser		,
+					UPDDATE								as	upddate		,
+					REGUSER								as	reguser		,
+					REGDATE								as	regdate		,
+					CONNECT_BY_ISLEAF					as	isLeaf		,
+					SYS_CONNECT_BY_PATH(ORDERS,'-')	 	as	ctgrNoPath	,
+					SYS_CONNECT_BY_PATH(CTGR_NM,' / ')	as	ctgrNmPath
+				FROM
+					DC_CMMN_HANDLING_ITEM A
+				WHERE
+					DEL_YN		!= 'Y'
+				START WITH 
+					<choose>
+						<when test="@org.apache.commons.lang3.StringUtils@isEmpty(ctgrId)">
+							CTGR_UP_ID IS NULL
+						</when>
+						<otherwise>
+							CTGR_ID = #{ctgrId}
+						</otherwise>
+					</choose>
+				CONNECT BY PRIOR 
+					CTGR_ID = CTGR_UP_ID
+				ORDER 
+					SIBLINGS BY ORDERS
+			) ORDER BY LVL DESC, CTGRNOPATH ASC
+		)
+		<!-- 추후 문제일어날경우 WHERE isLeaf = 1 조건 주석 해제하고 조회하는쪽에서만 조건없이 가도록-->
+-- 			WHERE
+-- 				isLeaf = 1
+	</select>
+
+	<!-- 사용하는지 확인 필요 -->
+	<select id="handlingItemDepthLst" parameterType="dexcore.cmmn.vo.HandlingItemVO" resultType="dexcore.cmmn.vo.HandlingItemVO">
+		SELECT 
+			LEVEL 				as	lvl			,
+			CTGR_ID				as	ctgrId		, 
+			CTGR_UP_ID			as	ctgrUpId	, 
+			CTGR_NM				as	ctgrNm		, 
+			CONNECT_BY_ISLEAF	as	isLeaf
+		FROM 
+			DC_CMMN_HANDLING_ITEM
+		WHERE
+			DEL_YN		= 'N'
+		START WITH 
+			CTGR_ID = #{ctgrId}
+		CONNECT BY PRIOR 
+			CTGR_UP_ID = CTGR_ID
+		ORDER BY 
+			LVL DESC
+	</select>
+	
+	<select id="handlingItemSubLst" parameterType="dexcore.cmmn.vo.HandlingItemVO" resultType="dexcore.cmmn.vo.HandlingItemVO">
+		SELECT
+			<include refid="handlingItemColumns" />
+		FROM
+			DC_CMMN_HANDLING_ITEM
+		WHERE
+			DEL_YN		= 'N'
+		START WITH 
+			CTGR_ID = #{ctgrId}
+		CONNECT BY PRIOR 
+			CTGR_ID = CTGR_UP_ID 
+	</select>
+
+	<select id="handlingItemSel" parameterType="dexcore.cmmn.vo.HandlingItemVO" resultType="dexcore.cmmn.vo.HandlingItemVO">
+		SELECT
+			<include refid="handlingItemColumns" />
+		FROM
+			DC_CMMN_HANDLING_ITEM
+		WHERE
+			CTGR_ID		= #{ctgrId}		AND
+			DEL_YN		= 'N'
+	</select>
+
+	<select id="handlingItemSubCnt" parameterType="dexcore.cmmn.vo.HandlingItemVO" resultType="int">
+		SELECT
+			COUNT(CTGR_ID)	as	totalCnt	
+		FROM
+			DC_CMMN_HANDLING_ITEM
+		WHERE
+			CTGR_UP_ID	= #{ctgrId}
+	</select>
+
+	<insert id="handlingItemIns" parameterType="dexcore.cmmn.vo.HandlingItemVO">
+	    <selectKey resultType="int" keyProperty="orders" order="BEFORE">
+			SELECT 
+				NVL(MAX(ORDERS), 0) + 1 
+			FROM 
+				DC_CMMN_HANDLING_ITEM 
+			WHERE 
+				DEL_YN		= 'N'
+				<choose>
+					<when test="@org.apache.commons.lang3.StringUtils@isNotEmpty(ctgrUpId)">
+						AND CTGR_UP_ID	= #{ctgrUpId}
+					</when>
+					<otherwise>
+						AND CTGR_UP_ID IS NULL
+					</otherwise>
+				</choose>				
+	    </selectKey>
+		INSERT INTO
+			DC_CMMN_HANDLING_ITEM
+			(
+				CTGR_ID					,
+				<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(ctgrUpId)">
+					CTGR_UP_ID			,
+				</if>				
+				CTGR_NM					,
+				ORDERS					,
+				DEL_YN					,
+				UPDUSER					,
+				UPDDATE					,
+				REGUSER					,
+				REGDATE
+			)
+		VALUES(
+			#{ctgrId}					,
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(ctgrUpId)">
+				#{ctgrUpId}				, 
+			</if>				
+			#{ctgrNm}					,
+			#{orders}					,
+			'N'							,
+			#{upduser}					,
+			SYSTIMESTAMP				,
+			#{reguser}					,
+			SYSTIMESTAMP
+		)
+	</insert>
+
+	<update id="handlingItemUpd" parameterType="dexcore.cmmn.vo.HandlingItemVO">
+		UPDATE
+			DC_CMMN_HANDLING_ITEM
+		SET
+			CTGR_NM					=	#{ctgrNm}				,	
+			UPDUSER					=	#{upduser}				,
+			UPDDATE					=	SYSTIMESTAMP
+		WHERE
+			CTGR_ID					=	#{ctgrId}
+	</update>
+
+	<update id="handlingItemOrdersUpd" parameterType="dexcore.cmmn.vo.HandlingItemVO">
+		UPDATE
+			DC_CMMN_HANDLING_ITEM
+		SET
+			ORDERS		=	#{orders}
+		WHERE
+			CTGR_ID		=	#{ctgrId}
+	</update>
+
+	<update id="handlingItemOrdersInitUpd" parameterType="dexcore.cmmn.vo.HandlingItemVO">
+		UPDATE
+			DC_CMMN_HANDLING_ITEM
+		SET
+			ORDERS		=	ORDERS - 1
+		WHERE
+			<choose>
+				<when test="ctgrUpId == null || ctgrUpId == ''">
+					CTGR_UP_ID IS NULL
+				</when>
+				<otherwise>
+					CTGR_UP_ID	=	#{ctgrUpId}					
+				</otherwise>
+			</choose>
+			AND ORDERS		<![CDATA[ >= ]]>	#{orders}
+	</update>
+
+	<update id="handlingItemUseUpd">
+		UPDATE
+			DC_CMMN_HANDLING_ITEM
+		SET
+			USE_YN		=	#{useYn}
+		WHERE
+			CTGR_ID		=	#{ctgrId}
+	</update>
+
+	<update id="handlingItemDel" parameterType="dexcore.cmmn.vo.HandlingItemVO">
+		UPDATE
+			DC_CMMN_HANDLING_ITEM
+		SET
+			DEL_YN		=	'Y'			,
+			UPDUSER		=	#{upduser}	,
+			UPDDATE		=	SYSTIMESTAMP
+		WHERE
+			CTGR_ID		=	#{ctgrId}
+	</update>
+
+	<select id="handlingItemNewLst" parameterType="dexcore.cmmn.vo.HandlingItemVO" resultType="dexcore.cmmn.vo.HandlingItemVO">
+		SELECT
+			*
+		FROM (
+				 SELECT
+					 *
+				 FROM
+					 V_ITEM_HIER vih
+				 WHERE
+						 vih.CTGR_ID IN (
+						 SELECT
+							 vih.CTGR_UP_ID
+						 FROM
+							 V_ITEM_HIER vih
+						 WHERE
+								 vih.CTGR_ID IN (
+								 SELECT
+									 vih.CTGR_UP_ID
+								 FROM
+									 V_ITEM_HIER vih
+								 WHERE
+										 vih.CTGR_ID IN (
+										 SELECT
+											 vih.CTGR_UP_ID
+										 FROM
+											 V_ITEM_HIER vih
+										 WHERE
+											 vih.LVL = 4
+										   AND vih.ISLEAF = 1
+										   AND vih.DEL_YN = 'N')))
+				 UNION ALL
+				 SELECT
+					 *
+				 FROM
+					 V_ITEM_HIER vih
+				 WHERE
+						 vih.CTGR_ID IN (
+						 SELECT
+							 vih.CTGR_UP_ID
+						 FROM
+							 V_ITEM_HIER vih
+						 WHERE
+								 vih.CTGR_ID IN (
+								 SELECT
+									 vih.CTGR_UP_ID
+								 FROM
+									 V_ITEM_HIER vih
+								 WHERE
+									 vih.LVL = 4
+								   AND vih.ISLEAF = 1
+								   AND vih.DEL_YN = 'N'))
+				 UNION ALL
+				 SELECT
+					 *
+				 FROM
+					 V_ITEM_HIER vih
+				 WHERE
+						 vih.CTGR_ID IN (
+						 SELECT
+							 vih.CTGR_UP_ID
+						 FROM
+							 V_ITEM_HIER vih
+						 WHERE
+							 vih.LVL = 4
+						   AND vih.ISLEAF = 1
+						   AND vih.DEL_YN = 'N')
+				 UNION ALL
+				 SELECT
+					 *
+				 FROM
+					 V_ITEM_HIER vih
+				 WHERE
+					 vih.LVL = 4
+				   AND vih.ISLEAF = 1
+				   AND vih.DEL_YN = 'N')
+		ORDER BY ORDERS
+	</select>
+
+	<select id="handlingItemHierLst" resultType="dexcore.cmmn.vo.HandlingItemVO">
+		SELECT
+			*
+		FROM
+			V_ITEM_HIER vih
+		WHERE
+			DEL_YN = 'N'
+	</select>
+
+	<select id="handlingItemHierLvl" parameterType="java.lang.String" resultType="Integer">
+		<!-- HandlingItemDAO.handlingItemHierLvl -->
+		SELECT
+		    vih.lvl
+		FROM
+		    V_ITEM_HIER vih
+		WHERE
+		    vih.CTGR_ID = #{ctgrId}
+	</select>
+
+</mapper>

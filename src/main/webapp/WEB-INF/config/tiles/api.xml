@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE tiles-definitions PUBLIC
+     "-//Apache Software Foundation//DTD Tiles Configuration 3.0//EN"
+     "http://tiles.apache.org/dtds/tiles-config_3_0.dtd">
+<tiles-definitions>
+
+	<definition name="api.get.text.editor" extends="none_sider">
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/api/get/text/javascript/editor_JS.jsp" />
+		<put-attribute name="body"			value="/WEB-INF/jsp/dexcore/mngr/api/get/text/editor.jsp" />
+	</definition>
+	
+</tiles-definitions>

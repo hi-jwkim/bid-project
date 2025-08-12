@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE tiles-definitions PUBLIC
+     "-//Apache Software Foundation//DTD Tiles Configuration 3.0//EN"
+     "http://tiles.apache.org/dtds/tiles-config_3_0.dtd">
+<tiles-definitions>
+
+	<definition name="popup.project.lst" extends="none">
+		<put-attribute name="title"         value="프로젝트 관리" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/popup/javascript/popupProjectSearchLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/popup/popupProjectSearchLst.jsp" />
+	</definition>
+
+	<definition name="popup.company.lst" extends="none">
+		<put-attribute name="title"         value="협력업체 관리" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/popup/javascript/popupCompanyLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/popup/popupCompanyLst.jsp" />
+	</definition>
+
+	<definition name="popup.auth.manager.lst" extends="none">
+		<put-attribute name="title"         value="담당자 관리" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/popup/javascript/popupAuthManagerLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/popup/popupAuthManagerLst.jsp" />
+	</definition>
+
+	<definition name="popup.auth.le.lst" extends="none">
+		<put-attribute name="title"         value="담당자 관리" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/popup/javascript/popupAuthLeLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/popup/popupAuthLeLst.jsp" />
+	</definition>
+
+</tiles-definitions>

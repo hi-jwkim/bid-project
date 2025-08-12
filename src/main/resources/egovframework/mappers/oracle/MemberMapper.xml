@@ -1,0 +1,1960 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="UserDAO">
+
+	<sql id="userColumns">
+		USER_KEY			as	userKey			,
+		USER_ID				as	userId			,
+		PASSWD				as	passwd			,
+		LOGIN_FAILED_CNT	as	loginFailedCnt	,
+		APPROVAL			as	approval		,
+		USER_STATE			as	userState		,
+		PASSWD_UPDUSER		as	passwdUpduser	,
+		PASSWD_UPDDATE		as	passwdUpddate	,
+		UPDUSER				as	upduser			,
+		UPDDATE				as	upddate			,
+		REGUSER				as	reguser			,
+		REGDATE				as	regdate			,
+		REF_UNO as refUno,
+		REF_NAME as refName,
+		REF_EMAIL as refEmail
+	</sql>
+
+	<sql id="userCompanyColumns">
+		USER_KEY			as	userKey				,
+		COMPANY_KOR			as	companyKor			,
+		COMPANY_ENG			as	companyEng			,
+		CEO					as	ceo					,
+		CNO					as	cno					,
+		CSSN				as	cssn				,
+		COMPANY_TYPE		as	companyType			,
+		COMPANY_FOREGIN		as	companyForegin		,
+		PAYMENT_BANK		as	paymentBank			,
+		PAYMENT_NUMBER		as	paymentNumber		,
+		PAYMENT_DEPOSITOR	as	paymentDepositor	,
+		LINK_ID				as	linkId				,
+		TEL					as	tel					,
+		EMAIL				as	email				,
+		POST				as	post				,
+		ADDRESS				as	address				,
+		ADDRESS_MOD			as	addressMod			,
+		BIZ_STATE			as	bizState
+	</sql>
+
+	<sql id="userLoginHistoryColumns">
+		LH_ID			as	lhId			,
+		USER_KEY		as	userKey			,
+		USER_ID			as	userId			,
+		LOGIN_SUCCESS	as	loginSuccess	,
+		LOGIN_FAILED	as	loginFailed		,
+		IP				as	ip				,
+		REGDATE			as	regdate
+	</sql>
+
+	<sql id="userRoleColumns">
+		USER_KEY	as	userKey	,
+		ROLE_CD		as	roleCd	,
+		REGUSER		as	reguser	,
+		REGDATE		as	regdate
+	</sql>
+
+
+	<sql id="userCompanyManagerColumns">
+		USER_KEY	as	userKey		,
+		CODE		as	code		,
+		USER_NAME	as	userName	,
+		DUTY		as	duty		,
+		TASK		as	task		,
+		SALES_GUBUN	as	salesGubun	,
+		TEL			as	tel			,
+		HP			as	hp			,
+		EMAIL		as	email		,
+		NOTE		as	note		,
+		DEL_YN		as	delYn		,
+		UPDUSER		as	upduser		,
+		UPDDATE		as	upddate		,
+		REGUSER		as	reguser		,
+		REGDATE		as	regdate
+	</sql>
+
+	<sql id="userCompanyServiceColumns">
+		USER_KEY				as	userKey				,
+		CODE					as	code				,
+		CTGR_ID					as	ctgrId				,
+		MANPOWER				as	manpower			,
+		CERTIFIED				as	certified			,
+		EQUIPMENT				as	equipment			,
+		DATE_OF_ESTABLISHMENT	as	dateOfEstablishment	,
+		NOTE					as	note				,
+		DEL_YN					as	delYn				,
+		UPDUSER					as	upduser				,
+		UPDDATE					as	upddate				,
+		REGUSER					as	reguser				,
+		REGDATE					as	regdate
+	</sql>
+
+	<sql id="userCompanyFacilitiesColumns">
+		USER_KEY				as	userKey				,
+		CODE					as	code				,
+		CTGR_ID					as	ctgrId				,
+		ITEM_MAKER				as	itemMaker			,
+		MAJOR_CLIENT			as	majorClient			,
+		MAJOR_DELIVERY			as	majorDelivery		,
+		LINK_ID					as	linkId				,
+		NOTE					as	note				,
+		DEL_YN					as	delYn				,
+		UPDUSER					as	upduser				,
+		UPDDATE					as	upddate				,
+		REGUSER					as	reguser				,
+		REGDATE					as	regdate
+	</sql>
+	
+	<sql id="userCompanyConstructColumns">
+		USER_KEY				as	userKey				,
+		CODE					as	code				,
+		CTGR_ID					as	ctgrId				,
+		CERTIFIED				as	certified			,
+		MAJOR_CLIENT			as	majorClient			,
+		CONSTRUCT_RESULT		as	constructResult		,
+		LINK_ID					as	linkId				,
+		DEL_YN					as	delYn				,
+		UPDUSER					as	upduser				,
+		UPDDATE					as	upddate				,
+		REGUSER					as	reguser				,
+		REGDATE					as	regdate
+	</sql>
+
+	<sql id="userCompanyCreditRatingColumns">
+		USER_KEY				as	userKey				,
+		CODE					as	code				,
+		CREDIT_YEAR				as	creditYear			,
+		SALES					as	sales				,
+		CREDIT_RANK				as	creditRank			,
+		MONEY_RANK				as	moneyRank			,
+		NOTE					as	note				,
+		LINK_ID					as	linkId				,
+		DEL_YN					as	delYn				,
+		UPDUSER					as	upduser				,
+		UPDDATE					as	upddate				,
+		REGUSER					as	reguser				,
+		REGDATE					as	regdate
+	</sql>
+
+	<sql id="userCompanyLicenseColumns">
+		USER_KEY				as	userKey				,
+		CODE					as	code				,
+		BUSINESS				as	business			,
+		MAIN_FIELD				as	mainField			,
+		REGISTER_NUMBER			as	registerNumber		,
+		REGISTER_DATE			as	registerDate		,
+		ISSUING_INSTITUTION		as	issuingInstitution	,
+		LINK_ID					as	linkId				,
+		DEL_YN					as	delYn				,
+		UPDUSER					as	upduser				,
+		UPDDATE					as	upddate				,
+		REGUSER					as	reguser				,
+		REGDATE					as	regdate
+	</sql>
+
+	<sql id="userCompanyCertifiedColumns">
+		USER_KEY				as	userKey				,
+		CODE					as	code				,
+		CERTIFIED_NUMBER		as	certifiedNumber		,
+		CERTIFIED_NAME			as	certifiedName		,
+		CERTIFIED_ORGAN			as	certifiedOrgan		,
+		CERTIFIED_DATE			as	certifiedDate		,
+		LINK_ID					as	linkId				,
+		DEL_YN					as	delYn				,
+		UPDUSER					as	upduser				,
+		UPDDATE					as	upddate				,
+		REGUSER					as	reguser				,
+		REGDATE					as	regdate
+	</sql>
+
+	<sql id="userAuthColumns">
+		UNO			as	uno			,
+		USER_ID		as	userId		,
+		USER_NAME	as	userName	,
+		USER_PWD	as	userPwd		,
+		TEAM_NAME	as	teamName	,
+		DUTY_NAME	as	dutyName	,
+		EMAIL		as	email		,
+		TEL			as	tel			,
+		CELL		as	cell		,
+		AUTH		as	auth
+	</sql>
+
+	<sql id="legacyCompColumns">
+		CNO				as	cno			,
+		COMP_NAME_KR	as	compNameKr	,
+		COMP_REG_NO		as	compRegNo
+	</sql>
+
+    <select id="userLst" resultType="dexcore.member.vo.UserVO">
+    	/*	UserDAO.userLst	*/
+		SELECT
+			<include refid="userColumns" />
+		FROM
+			DC_USER A
+		WHERE
+			<choose>
+				<when test="arrUserKey != null">
+					A.USER_KEY IN
+			        <foreach collection="arrUserKey" item="item" index="index" open="(" close=")" separator=",">
+						'${item}'
+			        </foreach>
+				</when>
+				<otherwise>
+					A.USER_KEY IS NULL
+				</otherwise>
+			</choose>
+	</select>
+		
+    <select id="userSel" resultType="dexcore.member.vo.UserVO">
+		/*	UserDAO.userSel	*/
+		SELECT
+			<include refid="userColumns" />
+		FROM
+			DC_USER A
+		WHERE
+			1 = 1
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(userState)">
+				AND USER_STATE = #{userState}
+			</if>
+			<choose>
+				<when test="@org.apache.commons.lang3.StringUtils@isNotEmpty(userKey)">
+					AND USER_KEY = #{userKey}
+				</when>
+				<otherwise>
+					AND LOWER(A.USER_ID) =  LOWER(#{userId})	
+				</otherwise>
+			</choose>
+	</select>
+
+	<select id="userCnt" parameterType="dexcore.member.vo.UserVO" resultType="int">
+		/*	UserDAO.userCnt	*/
+		SELECT
+			COUNT(1)	as	totalCnt
+		FROM
+			DC_USER A
+		WHERE
+			LOWER(A.USER_ID) =  LOWER(#{userId})
+	</select>
+
+	<insert id="userIns" parameterType="dexcore.member.vo.UserVO">
+		/*	UserDAO.userIns	*/
+		INSERT INTO
+			DC_USER(USER_KEY, USER_ID, PASSWD, LOGIN_FAILED_CNT, APPROVAL, USER_STATE, PASSWD_UPDUSER, PASSWD_UPDDATE, UPDUSER, UPDDATE, REGUSER, REGDATE, ERP_KEY, REF_UNO, REF_NAME, REF_EMAIL)
+		VALUES(
+			#{userKey}		, 
+			#{userId}		, 
+			#{passwd}		,
+			0				,
+			#{approval}		,
+			#{userState}	,
+			#{upduser}		, 
+			SYSTIMESTAMP	, 
+			#{upduser}		, 
+			SYSTIMESTAMP	, 
+			#{reguser}		, 
+			SYSTIMESTAMP	,
+		    #{vendorId},
+		    #{refUno},
+		    #{refName},
+		    #{refEmail}
+		)
+	</insert>
+
+	<update id="userUpd" parameterType="dexcore.member.vo.UserVO">
+		/*	UserDAO.userUpd	*/
+		UPDATE
+			DC_USER
+		SET
+			APPROVAL	= #{approval}	,
+			UPDUSER		= #{upduser}	,
+			UPDDATE		= SYSTIMESTAMP
+		WHERE
+			USER_KEY		= #{userKey}
+	</update>
+
+	<update id="userUpddateUpd" parameterType="dexcore.member.vo.UserVO">
+		/*	UserDAO.userUpddateUpd	*/
+		UPDATE
+			DC_USER
+		SET
+			UPDUSER		= #{upduser}	,
+			UPDDATE		= SYSTIMESTAMP
+		WHERE
+			USER_KEY		= #{userKey}
+	</update>
+
+	<update id="userPasswdUpd" parameterType="dexcore.member.vo.UserVO">
+		/*	userPasswdUpd	*/
+		UPDATE
+			DC_USER
+		SET
+			PASSWD			= #{passwd}			,
+			PASSWD_UPDUSER	= #{upduser}		,
+			PASSWD_UPDDATE	= SYSTIMESTAMP
+		WHERE
+			USER_KEY		= #{userKey}
+	</update>
+
+	<update id="userLoginFailedCntUpd" parameterType="dexcore.member.vo.UserVO">
+		/*	UserDAO.userLoginFailedCntUpd	*/
+		UPDATE
+			DC_USER
+		SET
+			LOGIN_FAILED_CNT	= LOGIN_FAILED_CNT + 1
+		WHERE
+			USER_KEY			= #{userKey}
+	</update>
+
+	<update id="userLoginFailedCntInitUpd" parameterType="dexcore.member.vo.UserVO">
+		/*	UserDAO.userLoginFailedCntInitUpd	*/
+		UPDATE
+			DC_USER
+		SET
+			LOGIN_FAILED_CNT	= 0
+		WHERE
+			USER_KEY			= #{userKey}
+	</update>
+
+	<update id="userApprovalUpd" parameterType="dexcore.member.vo.UserVO">
+		/*	UserDAO.userApprovalUpd	*/
+		UPDATE
+			DC_USER
+		SET
+			APPROVAL		=	#{approval}
+		WHERE
+			USER_KEY		=	#{userKey}
+	</update>
+
+	<update id="userFinalApprovalUpd" parameterType="dexcore.member.vo.UserVO">
+		/*	UserDAO.userFinalApprovalUpd	*/
+		UPDATE
+			DC_USER
+		SET
+			APPROVAL_UNO		=	#{approvalUno},
+			APPROVAL_NAME = #{approvalName}
+		WHERE
+			USER_KEY		=	#{userKey}
+	</update>
+
+	<insert id="userApprovalDenyReasonIns" parameterType="dexcore.member.vo.UserVO">
+		/* UserDAO.userApprovalDenyReasonIns */
+		INSERT INTO
+			DC_USER_DENY_REASON(IDX, USER_KEY, DENY_REASON, REGUSER, REGDATE)
+		VALUES(
+		       SEQ_DC_USER_DENY_REASON.NEXTVAL,
+		       #{userKey},
+		       #{denyReason},
+		       #{reguser},
+		       SYSTIMESTAMP
+			  )
+	</insert>
+
+	<insert id="userApprovalRefReasonIns" parameterType="dexcore.member.vo.UserVO">
+		/* UserDAO.userApprovalRefReasonIns */
+		INSERT INTO
+			DC_USER_REF_REASON(IDX, USER_KEY, REF_REASON, REGUSER, REGDATE)
+		VALUES(
+				  SEQ_DC_USER_REF_REASON.NEXTVAL,
+				  #{userKey},
+				  #{refReason},
+				  #{reguser},
+				  SYSTIMESTAMP
+			  )
+	</insert>
+
+	<select id="userApprovalDenyReasonLatestSel" parameterType="dexcore.member.vo.UserVO" resultType="dexcore.member.vo.UserApprovalDenyVO">
+		/* UserDAO.userApprovalDenyReasonLatestSel */
+		SELECT
+			*
+		FROM
+			DC_USER_DENY_REASON t1
+		WHERE
+			t1.USER_KEY = #{userKey}
+		  	AND t1.IDX = (
+				SELECT MAX(t1_sub.IDX)
+				FROM DC_USER_DENY_REASON t1_sub
+				WHERE t1_sub.USER_KEY = #{userKey}
+			)
+	</select>
+	<select id="userApprovalDenyReasonLst" parameterType="dexcore.member.vo.UserVO" resultType="dexcore.member.vo.UserApprovalDenyVO">
+		/* UserDAO.userApprovalDenyReasonLst */
+		SELECT
+		    t1.*
+		FROM
+		    DC_USER_DENY_REASON t1
+		WHERE
+		    t1.USER_KEY = #{userKey}
+		ORDER BY
+		    t1.REGDATE DESC
+	</select>
+
+	<select id="userApprovalRefReasonLatestSel" parameterType="dexcore.member.vo.UserVO" resultType="dexcore.member.vo.UserApprovalRefVO">
+		/* UserDAO.userApprovalRefReasonLatestSel */
+		SELECT
+			*
+		FROM
+			DC_USER_REF_REASON t1
+		WHERE
+			t1.USER_KEY = #{userKey}
+		  AND t1.IDX = (
+			SELECT MAX(t1_sub.IDX)
+			FROM DC_USER_REF_REASON t1_sub
+			WHERE t1_sub.USER_KEY = #{userKey}
+		)
+	</select>
+	<select id="userApprovalRefReasonLst" parameterType="dexcore.member.vo.UserVO" resultType="dexcore.member.vo.UserApprovalRefVO">
+		/* UserDAO.userApprovalRefReasonLst */
+		SELECT
+			t1.*
+		FROM
+			DC_USER_REF_REASON t1
+		WHERE
+			t1.USER_KEY = #{userKey}
+		ORDER BY
+			t1.REGDATE DESC
+	</select>
+
+
+
+
+
+
+	<select id="userCompanySearchLst" parameterType="dexcore.member.vo.UserCompanySearchVO" resultType="dexcore.member.vo.UserCompanySearchVO">
+		/*	UserDAO.userCompanySearchLst	*/
+		SELECT
+			*
+		FROM
+		(
+			SELECT
+				ROWNUM	as	rnum	,
+				A.*
+			FROM
+			(
+				SELECT
+					B.USER_ID			as	userId			,
+					A.USER_KEY			as	userKey			,
+					A.COMPANY_KOR		as	companyKor		,
+					A.COMPANY_ENG		as	companyEng		,
+					A.CEO				as	ceo				,
+					A.CNO				as	cno				,
+					A.CSSN				as	cssn			,
+					A.COMPANY_TYPE		as	companyType		,
+					A.COMPANY_FOREGIN	as	companyForegin	,
+					A.TEL				as	tel				,
+					A.EMAIL				as	email			,
+					A.BIZ_STATE			as	bizState		,
+					B.APPROVAL			as	approval		,
+					B.LOGIN_FAILED_CNT	as	loginFailedCnt	,
+					B.USER_STATE		as	userState		,
+					B.UPDDATE			as	upddate			,
+					B.REGDATE			as	regdate,
+					B.APPROVAL_NAME AS approvalName,
+					B.REF_NAME AS refName
+				FROM
+					DC_USER_COMPANY A
+				JOIN DC_USER B ON A.USER_KEY = B.USER_KEY
+				WHERE
+					A.USER_KEY = B.USER_KEY
+					AND EXISTS (
+						SELECT 1
+						FROM DC_USER_COMPANY_MANAGER M
+						WHERE M.USER_KEY = B.USER_KEY
+						AND (
+						M.USER_NAME LIKE '%' || #{managerInfo} || '%'
+							OR REPLACE(M.TEL, '-', '')  LIKE '%' || #{managerInfo} || '%'
+							OR REPLACE(M.HP, '-', '') LIKE '%' || #{managerInfo} || '%'
+							OR UPPER(M.EMAIL) LIKE '%' || UPPER(#{managerInfo}) || '%'
+						)
+					)
+					<if test="refUno != null">
+						AND B.REF_UNO = #{refUno}
+					</if>
+					<if test="arrApproval != null">
+						AND B.APPROVAL IN
+				        <foreach collection="arrApproval" item="item" index="index" open="(" close=")" separator=",">
+							'${item}'
+				        </foreach>
+					</if>
+					<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(userId)">
+						AND LOWER(B.USER_ID) LIKE '%' || LOWER(#{userId}) || '%'
+					</if>
+					<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(companyKor)">
+						AND A.COMPANY_KOR LIKE '%' || #{companyKor} || '%'
+					</if>
+					<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(schKeyValue)">
+						<choose>
+							<when test="schKeyWord == 'companyKorEngCeoType'">
+								AND 
+								(
+									UPPER(A.COMPANY_KOR) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+									OR UPPER(A.COMPANY_ENG) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+									OR UPPER(A.CEO) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+									OR (
+										EXISTS (
+											SELECT 1
+											FROM DC_CMMN_CODE a
+											WHERE USE_YN = 'Y'
+											AND DEL_YN = 'N'
+											AND TBL_CD = 'USER'
+											AND GRP_CD = 'COMPANY_TYPE'
+											AND CODE_NM = #{schKeyValue}
+										)
+										AND A.COMPANY_TYPE LIKE '%' || (
+											SELECT CODE
+											FROM DC_CMMN_CODE a
+											WHERE USE_YN = 'Y'
+											AND DEL_YN = 'N'
+											AND TBL_CD = 'USER'
+											AND GRP_CD = 'COMPANY_TYPE'
+											AND CODE_NM = #{schKeyValue}
+										) || '%'
+									)
+									OR B.USER_ID LIKE '%' || #{schKeyValue} || '%'
+								)
+							</when>
+							<when test="schKeyWord == 'userId'">
+								AND UPPER(B.USER_ID) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+							</when>
+							<when test="schKeyWord == 'companyKor'">
+								AND	UPPER(A.COMPANY_KOR) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+							</when>
+							<when test="schKeyWord == 'companyEng'">
+								AND	UPPER(A.COMPANY_ENG) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+							</when>
+							<when test="schKeyWord == 'ceo'">
+								AND UPPER(A.CEO) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+							</when>
+							<otherwise></otherwise>
+						</choose>
+					</if>
+				ORDER BY DECODE(B.APPROVAL, '01','C', '02','A','04','B') ASC, B.REGDATE DESC
+			) A
+		)
+		WHERE
+			RNUM BETWEEN #{firstIndex} AND #{lastIndex}
+	</select>
+
+	<select id="userCompanySearchCnt" parameterType="dexcore.member.vo.UserCompanySearchVO" resultType="int">
+		/*	UserDAO.userCompanySearchCnt	*/
+		SELECT
+			COUNT(1)	as	totalCnt
+		FROM
+			DC_USER_COMPANY A
+		JOIN DC_USER B ON A.USER_KEY = B.USER_KEY
+		WHERE
+			A.USER_KEY = B.USER_KEY
+			AND EXISTS (
+				SELECT 1
+				FROM DC_USER_COMPANY_MANAGER M
+				WHERE M.USER_KEY = B.USER_KEY
+				AND (
+				M.USER_NAME LIKE '%' || #{managerInfo} || '%'
+					OR REPLACE(M.TEL, '-', '')  LIKE '%' || #{managerInfo} || '%'
+					OR REPLACE(M.HP, '-', '') LIKE '%' || #{managerInfo} || '%'
+					OR UPPER(M.EMAIL) LIKE '%' || UPPER(#{managerInfo}) || '%'
+				)
+			)
+			<if test="refUno != null">
+				AND B.REF_UNO = #{refUno}
+			</if>
+			<if test="arrApproval != null">
+				AND B.APPROVAL IN
+		        <foreach collection="arrApproval" item="item" index="index" open="(" close=")" separator=",">
+					'${item}'
+		        </foreach>
+			</if>
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(userId)">
+				AND LOWER(B.USER_ID) LIKE '%' || LOWER(#{userId}) || '%'
+			</if>
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(companyKor)">
+				AND A.COMPANY_KOR LIKE '%' || #{companyKor} || '%'
+			</if>
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(schKeyValue)">
+				<choose>
+					<when test="schKeyWord == 'companyKorEngCeoType'">
+						AND
+						(
+							UPPER(A.COMPANY_KOR) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+							OR UPPER(A.COMPANY_ENG) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+							OR UPPER(A.CEO) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+							OR (
+								EXISTS (
+									SELECT 1
+									FROM DC_CMMN_CODE a
+									WHERE USE_YN = 'Y'
+									AND DEL_YN = 'N'
+									AND TBL_CD = 'USER'
+									AND GRP_CD = 'COMPANY_TYPE'
+									AND CODE_NM = #{schKeyValue}
+								)
+								AND A.COMPANY_TYPE LIKE '%' || (
+									SELECT CODE
+									FROM DC_CMMN_CODE a
+									WHERE USE_YN = 'Y'
+									AND DEL_YN = 'N'
+									AND TBL_CD = 'USER'
+									AND GRP_CD = 'COMPANY_TYPE'
+									AND CODE_NM = #{schKeyValue}
+								) || '%'
+							)
+							OR B.USER_ID LIKE '%' || #{schKeyValue} || '%'
+						)
+					</when>
+					<when test="schKeyWord == 'userId'">
+						AND UPPER(B.USER_ID) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+					</when>
+					<when test="schKeyWord == 'companyKor'">
+						AND	UPPER(A.COMPANY_KOR) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+					</when>
+					<when test="schKeyWord == 'companyEng'">
+						AND	UPPER(A.COMPANY_ENG) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+					</when>
+					<when test="schKeyWord == 'ceo'">
+						AND UPPER(A.CEO) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+					</when>
+					<otherwise></otherwise>
+				</choose>
+			</if>
+	</select>
+
+    <select id="userCompanyLst" resultType="dexcore.member.vo.UserCompanyVO">
+		/*	UserDAO.userCompanyLst	*/
+		SELECT
+			<include refid="userCompanyColumns" />
+		FROM
+			DC_USER_COMPANY
+		WHERE
+			<choose>
+				<when test="arrUserKey != null">
+					USER_KEY IN
+			        <foreach collection="arrUserKey" item="item" index="index" open="(" close=")" separator=",">
+						'${item}'
+			        </foreach>
+				</when>
+				<otherwise>
+					USER_KEY IS NULL
+				</otherwise>
+			</choose>
+	</select>
+
+    <select id="userCompanySel" resultType="dexcore.member.vo.UserCompanyVO">
+		/*	UserDAO.userCompanySel	*/
+		SELECT
+			<include refid="userCompanyColumns" />
+		FROM
+			DC_USER_COMPANY
+		WHERE
+			USER_KEY	= #{userKey}
+	</select>
+
+    <select id="userCompanyCnoSel" resultType="dexcore.member.vo.UserCompanyVO">
+		/*	UserDAO.userCompanyCnoSel	*/
+		SELECT
+			<include refid="userCompanyColumns" />
+		FROM
+			DC_USER_COMPANY
+		WHERE
+			CNO	= #{cno}
+	</select>
+
+	<select id="userCompanyEmailSel" resultType="dexcore.member.vo.UserCompanyVO">
+		/*	UserDAO.userCompanyEmailSel	*/
+		SELECT
+			*
+		FROM(
+			SELECT
+				<include refid="userCompanyColumns" />
+			FROM
+				DC_USER_COMPANY t1
+			WHERE
+				t1.EMAIL = #{email}
+		)
+		WHERE
+			ROWNUM = 1
+	</select>
+
+	<insert id="userCompanyIns" parameterType="dexcore.member.vo.UserCompanyVO">
+		/*	UserDAO.userCompanyIns	*/
+		INSERT INTO
+			DC_USER_COMPANY(USER_KEY, CNO, COMPANY_KOR, COMPANY_ENG, CEO, CSSN, COMPANY_TYPE, COMPANY_FOREGIN, PAYMENT_BANK, PAYMENT_NUMBER,  PAYMENT_DEPOSITOR, LINK_ID, TEL, EMAIL, POST, ADDRESS, ADDRESS_MOD, BIZ_STATE)
+		VALUES(
+			#{userKey}			,
+			#{cno}				,
+			#{companyKor}		,
+			#{companyEng}		,
+			#{ceo}				,
+			#{cssn}				,
+			#{companyType}		,
+			#{companyForegin}	,
+			#{paymentBank}		,
+			#{paymentNumber}	,
+			#{paymentDepositor}	,
+			#{linkId}	,
+			#{tel}				,
+			#{email}			,
+			#{post}				,
+			#{address}			,
+			#{addressMod}		,
+			#{bizState}
+		)
+	</insert>
+
+	<update id="userCompanyUpd" parameterType="dexcore.member.vo.UserCompanyVO">
+		/*	UserDAO.userCompanyUpd	*/
+		UPDATE
+			DC_USER_COMPANY
+		SET
+			COMPANY_KOR			=	#{companyKor}		,
+			COMPANY_ENG			=	#{companyEng}		,
+			CEO					=	#{ceo}				,
+			CSSN				=	#{cssn}				,
+			COMPANY_TYPE		=	#{companyType}		,
+			COMPANY_FOREGIN		=	#{companyForegin}	,
+			PAYMENT_BANK		=	#{paymentBank}		,
+			PAYMENT_NUMBER		=	#{paymentNumber}	,
+			PAYMENT_DEPOSITOR	=	#{paymentDepositor}	,
+			TEL					=	#{tel}				,
+			EMAIL				=	#{email}			,
+			POST				=	#{post}				,
+			ADDRESS				=	#{address}			,
+			ADDRESS_MOD			=	#{addressMod}
+		WHERE
+			USER_KEY		= #{userKey}		
+	</update>
+
+	<update id="userCompanyCnoUpd" parameterType="dexcore.member.vo.UserCompanyVO">
+		/*	UserDAO.userCompanyCnoUpd	*/
+		UPDATE
+			DC_USER_COMPANY
+		SET
+			CNO			= #{cno}
+		WHERE
+			USER_KEY	= #{userKey}		
+	</update>
+
+
+
+
+
+
+
+
+
+
+	<select id="userRoleLst" parameterType="dexcore.member.vo.UserRoleVO" resultType="dexcore.member.vo.UserRoleVO">
+		/*	UserDAO.userRoleLst	*/
+		SELECT
+			<include refid="userRoleColumns" />
+		FROM
+			DC_USER_ROLE
+		WHERE
+			USER_KEY		= #{userKey}
+		ORDER BY 
+			REGDATE DESC
+	</select>
+
+	<select id="userRoleSel" parameterType="dexcore.member.vo.UserRoleVO" resultType="dexcore.member.vo.UserRoleVO">
+		/*	UserDAO.userRoleSel	*/
+		SELECT
+			<include refid="userRoleColumns" />
+		FROM
+			DC_USER_ROLE
+		WHERE
+			USER_KEY		= #{userKey}	AND
+			ROLE_CD			= #{roleCd}
+	</select>
+
+	<insert id="userRoleIns" parameterType="dexcore.member.vo.UserRoleVO">
+		/*	UserDAO.userRoleIns	*/
+		INSERT INTO
+			DC_USER_ROLE(USER_KEY, ROLE_CD, REGUSER, REGDATE)
+		VALUES(
+			#{userKey}		, 
+			#{roleCd}		, 
+			#{reguser}		, 
+			SYSTIMESTAMP
+		)
+	</insert>
+
+	<delete id="userRoleDel" parameterType="dexcore.member.vo.UserRoleVO">
+		/*	userRoleDel	*/
+		DELETE FROM
+			DC_USER_ROLE
+		WHERE
+			USER_KEY	= #{userKey}	AND
+			ROLE_CD		= #{roleCd}
+	</delete>
+
+	<delete id="userRoleCdDel" parameterType="dexcore.member.vo.UserRoleVO">
+		/*	UserDAO.userRoleCdDel	*/
+		DELETE FROM
+			DC_USER_ROLE
+		WHERE
+			ROLE_CD		= #{roleCd}
+	</delete>
+
+	<insert id="userLoginHistoryIns" parameterType="dexcore.member.vo.UserLoginHistoryVO">
+		/*	UserDAO.userLoginHistoryIns	*/
+		INSERT INTO
+			DC_USER_LOGIN_HISTORY(LH_ID, USER_KEY, USER_ID, LOGIN_SUCCESS, LOGIN_FAILED, IP, REGDATE)
+		VALUES(
+			SEQ_USER_LOGIN_HISTORY_LHID.NEXTVAL	,
+			#{userKey}							,
+			#{userId}							, 
+			#{loginSuccess}						,
+			#{loginFailed}						,
+			#{ip}								, 
+			SYSTIMESTAMP
+		)
+	</insert>
+
+	<select id="userLoginHistorySearchLst" parameterType="dexcore.member.vo.UserLoginHistoryVO" resultType="dexcore.member.vo.UserLoginHistoryVO">
+		/*	UserDAO.userLoginHistorySearchLst	*/
+		SELECT
+			*
+		FROM
+		(
+			SELECT
+				<include refid="userLoginHistoryColumns" />
+			FROM
+				DC_USER_LOGIN_HISTORY A
+			WHERE
+				1 = 1
+				<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(loginSuccess)">
+					AND A.LOGIN_SUCCESS = #{loginSuccess}
+				</if>
+				<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(schKeyValue)">
+					AND 
+					<choose>
+						<when test="schKeyWord == 'userId'">
+							A.USER_ID
+						</when>
+						<otherwise>
+							A.USER_ID
+						</otherwise>
+					</choose>
+					LIKE '%' || #{schKeyValue} || '%'
+				</if>
+			ORDER BY
+				A.REGDATE DESC
+		)
+		WHERE
+			ROWNUM BETWEEN #{firstIndex} AND #{lastIndex}
+	</select>
+
+	<select id="userLoginHistorySearchCnt" parameterType="dexcore.member.vo.UserLoginHistoryVO" resultType="int">
+		/*	UserDAO.userLoginHistorySearchCnt	*/
+		SELECT
+			COUNT(1)	as	totalCnt
+		FROM
+			DC_USER_LOGIN_HISTORY A
+		WHERE
+			1 = 1
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(loginSuccess)">
+				AND A.LOGIN_SUCCESS = #{loginSuccess}
+			</if>
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(schKeyValue)">
+				AND 
+				<choose>
+					<when test="schKeyWord == 'userId'">
+						A.USER_ID
+					</when>
+					<otherwise>
+						A.USER_ID
+					</otherwise>
+				</choose>
+				LIKE '%' || #{schKeyValue} || '%'
+			</if>
+	</select>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <select id="userCompanyManagerLst" resultType="dexcore.member.vo.UserCompanyManagerVO">
+    	/*	UserDAO.userCompanyManagerLst	*/
+		SELECT
+			<include refid="userCompanyManagerColumns" />
+		FROM
+			DC_USER_COMPANY_MANAGER A
+		WHERE
+			DEL_YN		= 'N'			AND
+			USER_KEY	= #{userKey}
+		ORDER BY
+			REGDATE	DESC
+	</select>
+		
+    <select id="userCompanyManagerSel" resultType="dexcore.member.vo.UserCompanyManagerVO">
+		/*	UserDAO.userCompanyManagerSel	*/
+		SELECT
+			<include refid="userCompanyManagerColumns" />
+		FROM
+			DC_USER_COMPANY_MANAGER A
+		WHERE
+			DEL_YN		= 'N'			AND
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(userKey)">
+				USER_KEY	= #{userKey}	AND
+			</if>
+			CODE		= #{code}
+	</select>
+
+	<select id="userCompanyManagerEmailSel" parameterType="String" resultType="dexcore.member.vo.UserCompanyManagerVO">
+		/* UserDAO.userCompanyManagerEmailSel */
+		SELECT
+			*
+		FROM(
+			SELECT
+				<include refid="userCompanyManagerColumns" />
+			FROM
+				DC_USER_COMPANY_MANAGER t1
+			WHERE
+				t1.EMAIL = #{email}
+		)
+		WHERE
+			ROWNUM = 1
+
+	</select>
+
+	<select id="userCompanyManagerSalesGubunCnt" parameterType="dexcore.member.vo.UserVO" resultType="int">
+		/*	UserDAO.userCompanyManagerSalesGubunCnt	*/
+		SELECT 
+			COUNT(USER_KEY)	as	totalCnt 
+		FROM 
+			DC_USER_COMPANY_MANAGER 
+		WHERE 
+			DEL_YN		=	'N'			AND
+			USER_KEY	=	#{userKey}	AND 
+			SALES_GUBUN	=	'Y'
+	</select>
+
+	<insert id="userCompanyManagerIns" parameterType="dexcore.member.vo.UserCompanyManagerVO">
+		/*	UserDAO.userCompanyManagerIns	*/
+		INSERT INTO
+			DC_USER_COMPANY_MANAGER(USER_KEY, CODE, USER_NAME, DUTY, TASK, SALES_GUBUN, TEL, HP, EMAIL, NOTE, DEL_YN, UPDUSER, UPDDATE, REGUSER, REGDATE, CNO)
+		VALUES(
+			#{userKey}		,
+			#{code}			,
+			#{userName}		,
+			#{duty}			,
+			#{task}			,
+			#{salesGubun}	,
+			#{tel}			,
+			#{hp}			,
+			#{email}		,
+			#{note}			,
+			'N'				,
+			#{upduser}		, 
+			SYSTIMESTAMP	, 
+			#{reguser}		, 
+			SYSTIMESTAMP	,
+			#{erpManagerCno}
+		)
+	</insert>
+
+	<update id="userCompanyManagerUpd" parameterType="dexcore.member.vo.UserCompanyManagerVO">
+		/*	UserDAO.userCompanyManagerUpd	*/
+		UPDATE
+			DC_USER_COMPANY_MANAGER
+		SET
+			USER_NAME	= #{userName}	,
+			DUTY		= #{duty}		,
+			TASK		= #{task}		,
+			SALES_GUBUN	= #{salesGubun}	,
+			TEL			= #{tel}		,
+			HP			= #{hp}			,
+			EMAIL		= #{email}		,
+			NOTE		= #{note}		,
+			UPDUSER		= #{upduser}	,
+			UPDDATE		= SYSTIMESTAMP
+		WHERE
+			DEL_YN		= 'N'			AND
+			USER_KEY	= #{userKey}	AND
+			CODE		= #{code}
+	</update>
+
+	<update id="userCompanyManagerDel" parameterType="dexcore.member.vo.UserCompanyManagerVO">
+		/*	UserDAO.userCompanyManagerDel	*/
+		UPDATE
+			DC_USER_COMPANY_MANAGER
+		SET
+			DEL_YN		= 'Y'
+		WHERE
+			DEL_YN		= 'N'			AND
+			USER_KEY	= #{userKey}	AND
+			CODE		= #{code}
+	</update>
+
+
+
+
+
+
+
+
+
+
+
+
+	<select id="userCompanyServiceLst" parameterType="dexcore.member.vo.UserCompanyServiceVO" resultType="dexcore.member.vo.UserCompanyServiceVO">
+		/*	UserDAO.userCompanyServiceLst	*/
+		SELECT
+			<include refid="userCompanyServiceColumns" />
+		FROM
+			DC_USER_COMPANY_SERVICE
+		WHERE
+			USER_KEY 	= #{userKey}	AND
+			DEL_YN		= 'N'
+		ORDER BY 
+			CTGR_ID ASC, REGDATE DESC
+	</select>
+
+	<select id="userCompanyServiceSel" parameterType="dexcore.member.vo.UserCompanyServiceVO" resultType="dexcore.member.vo.UserCompanyServiceVO">
+		/*	UserDAO.userCompanyServiceSel	*/
+		SELECT
+			<include refid="userCompanyServiceColumns" />
+		FROM
+			DC_USER_COMPANY_SERVICE
+		WHERE
+			USER_KEY 	= #{userKey}	AND
+			CODE		= #{code}
+	</select>
+
+	<insert id="userCompanyServiceIns" parameterType="dexcore.member.vo.UserCompanyServiceVO">
+		/*	UserDAO.userCompanyServiceIns	*/
+		INSERT INTO
+			DC_USER_COMPANY_SERVICE
+			(
+				USER_KEY				,
+				CODE					,
+				CTGR_ID					,
+				MANPOWER				,
+				CERTIFIED				,
+				EQUIPMENT				,
+				DATE_OF_ESTABLISHMENT	,
+				NOTE					,
+				DEL_YN					,
+				UPDUSER					,
+				UPDDATE					,
+				REGUSER					,
+				REGDATE					,
+			 	ERP_SEQ
+			)
+		VALUES(
+			#{userKey}					,
+			#{code}						,
+			#{ctgrId}					,
+			#{manpower}					,
+			#{certified}				,
+			#{equipment}				,
+			#{dateOfEstablishment}		,
+			#{note}						,
+			'N'							,
+			#{upduser}					,
+			SYSTIMESTAMP				,
+			#{reguser}					,
+			SYSTIMESTAMP				,
+		    #{erpSeq}
+		)
+	</insert>
+
+	<update id="userCompanyServiceUpd" parameterType="dexcore.member.vo.UserCompanyServiceVO">
+		/*	UserDAO.userCompanyServiceUpd	*/
+		UPDATE
+			DC_USER_COMPANY_SERVICE
+		SET
+			CTGR_ID					=	#{ctgrId}				,
+			MANPOWER				=	#{manpower}				,
+			CERTIFIED				=	#{certified}			,
+			EQUIPMENT				=	#{equipment}			,
+			DATE_OF_ESTABLISHMENT	=	#{dateOfEstablishment}	,
+			NOTE					=	#{note}					,
+			DEL_YN					=	'N'						,
+			UPDUSER					=	#{upduser}				,
+			UPDDATE					=	SYSTIMESTAMP
+		WHERE
+			USER_KEY				=	#{userKey}		AND
+			CODE					=	#{code}
+	</update>
+
+	<update id="userCompanyServiceDel" parameterType="dexcore.member.vo.UserCompanyServiceVO">
+		/*	UserDAO.userCompanyServiceDel	*/
+		UPDATE
+			DC_USER_COMPANY_SERVICE
+		SET
+			DEL_YN		=	'Y'			,
+			UPDUSER		=	#{upduser}	,
+			UPDDATE		=	SYSTIMESTAMP
+		WHERE
+			USER_KEY	=	#{userKey}		AND
+			CODE		=	#{code}
+	</update>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	<select id="userCompanyFacilitiesLst" parameterType="dexcore.member.vo.UserCompanyFacilitiesVO" resultType="dexcore.member.vo.UserCompanyFacilitiesVO">
+		/*	UserDAO.userCompanyFacilitiesLst	*/
+		SELECT
+			<include refid="userCompanyFacilitiesColumns" />
+		FROM
+			DC_USER_COMPANY_FACILITIES
+		WHERE
+			USER_KEY 	= #{userKey}	AND
+			DEL_YN		= 'N'
+		ORDER BY 
+			CTGR_ID ASC, REGDATE DESC
+	</select>
+
+	<select id="userCompanyFacilitiesSel" parameterType="dexcore.member.vo.UserCompanyFacilitiesVO" resultType="dexcore.member.vo.UserCompanyFacilitiesVO">
+		/*	UserDAO.userCompanyFacilitiesSel	*/
+		SELECT
+			<include refid="userCompanyFacilitiesColumns" />
+		FROM
+			DC_USER_COMPANY_FACILITIES
+		WHERE
+			USER_KEY 	= #{userKey}	AND
+			CODE		= #{code}
+	</select>
+
+	<insert id="userCompanyFacilitiesIns" parameterType="dexcore.member.vo.UserCompanyFacilitiesVO">
+		/*	UserDAO.userCompanyFacilitiesIns	*/
+		INSERT INTO
+			DC_USER_COMPANY_FACILITIES
+			(
+				USER_KEY				,
+				CODE					,
+				CTGR_ID					,
+				ITEM_MAKER				,
+				MAJOR_CLIENT			,
+				MAJOR_DELIVERY			,
+				LINK_ID					,
+				NOTE					,
+				DEL_YN					,
+				UPDUSER					,
+				UPDDATE					,
+				REGUSER					,
+				REGDATE					,
+			 	ERP_SEQ
+			)
+		VALUES(
+			#{userKey}					,
+			#{code}						,
+			#{ctgrId}					,
+			#{itemMaker}				,
+			#{majorClient}				,
+			#{majorDelivery}			,
+			#{linkId}					,
+			#{note}						,
+			'N'							,
+			#{upduser}					,
+			SYSTIMESTAMP				,
+			#{reguser}					,
+			SYSTIMESTAMP				,
+		    #{erpSeq}
+		)
+	</insert>
+
+	<update id="userCompanyFacilitiesUpd" parameterType="dexcore.member.vo.UserCompanyFacilitiesVO">
+		/*	UserDAO.userCompanyFacilitiesUpd	*/
+		UPDATE
+			DC_USER_COMPANY_FACILITIES
+		SET
+			CTGR_ID					=	#{ctgrId}				,
+			ITEM_MAKER				=	#{itemMaker}			,
+			MAJOR_CLIENT			=	#{majorClient}			,
+			MAJOR_DELIVERY			=	#{majorDelivery}		,
+			NOTE					=	#{note}					,
+			DEL_YN					=	'N'						,
+			UPDUSER					=	#{upduser}				,
+			UPDDATE					=	SYSTIMESTAMP
+		WHERE
+			USER_KEY				=	#{userKey}		AND
+			CODE					=	#{code}
+	</update>
+
+
+	<update id="userCompanyFacilitiesDel" parameterType="dexcore.member.vo.UserCompanyFacilitiesVO">
+		/*	UserDAO.userCompanyFacilitiesDel	*/
+		UPDATE
+			DC_USER_COMPANY_FACILITIES
+		SET
+			DEL_YN		=	'Y'			,
+			UPDUSER		=	#{upduser}	,
+			UPDDATE		=	SYSTIMESTAMP
+		WHERE
+			USER_KEY	=	#{userKey}		AND
+			CODE		=	#{code}
+	</update>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	<select id="userCompanyConstructLst" parameterType="dexcore.member.vo.UserCompanyConstructVO" resultType="dexcore.member.vo.UserCompanyConstructVO">
+		/*	UserDAO.userCompanyConstructLst	*/
+		SELECT
+			<include refid="userCompanyConstructColumns" />
+		FROM
+			DC_USER_COMPANY_CONSTRUCT
+		WHERE
+			USER_KEY 	= #{userKey}	AND
+			DEL_YN		= 'N'
+		ORDER BY 
+			CTGR_ID ASC, REGDATE DESC
+	</select>
+
+	<select id="userCompanyConstructSel" parameterType="dexcore.member.vo.UserCompanyConstructVO" resultType="dexcore.member.vo.UserCompanyConstructVO">
+		/*	UserDAO.userCompanyConstructSel	*/
+		SELECT
+			<include refid="userCompanyConstructColumns" />
+		FROM
+			DC_USER_COMPANY_CONSTRUCT
+		WHERE
+			USER_KEY 	= #{userKey}	AND
+			CODE		=	#{code}
+	</select>
+
+	<insert id="userCompanyConstructIns" parameterType="dexcore.member.vo.UserCompanyConstructVO">
+		/*	UserDAO.userCompanyConstructIns	*/
+		INSERT INTO
+			DC_USER_COMPANY_CONSTRUCT
+			(
+				USER_KEY				,
+				CODE					,
+				CTGR_ID					,
+				CERTIFIED				,
+				MAJOR_CLIENT			,
+				CONSTRUCT_RESULT		,
+				LINK_ID					,
+				DEL_YN					,
+				UPDUSER					,
+				UPDDATE					,
+				REGUSER					,
+				REGDATE					,
+			 	ERP_SEQ
+			)
+		VALUES(
+			#{userKey}					,
+			#{code}						,
+			#{ctgrId}					,
+			#{certified}				,
+			#{majorClient}				,
+			#{constructResult}			,
+			#{linkId}					,
+			'N'							,
+			#{upduser}					,
+			SYSTIMESTAMP				,
+			#{reguser}					,
+			SYSTIMESTAMP				,
+		    #{erpSeq}
+		)
+	</insert>
+
+	<update id="userCompanyConstructUpd" parameterType="dexcore.member.vo.UserCompanyConstructVO">
+		/*	UserDAO.userCompanyConstructUpd	*/
+		UPDATE
+			DC_USER_COMPANY_CONSTRUCT
+		SET
+			CTGR_ID				=	#{ctgrId}			,
+			CERTIFIED			=	#{certified}		,
+			MAJOR_CLIENT		=	#{majorClient}		,
+			CONSTRUCT_RESULT	=	#{constructResult}	,
+			DEL_YN				=	'N'					,
+			UPDUSER				=	#{upduser}			,
+			UPDDATE				=	SYSTIMESTAMP
+		WHERE
+			USER_KEY			=	#{userKey}		AND
+			CODE				=	#{code}
+	</update>
+
+	<update id="userCompanyConstructDel" parameterType="dexcore.member.vo.UserCompanyConstructVO">
+		/*	UserDAO.userCompanyConstructDel	*/
+		UPDATE
+			DC_USER_COMPANY_CONSTRUCT
+		SET
+			DEL_YN		=	'Y'			,
+			UPDUSER		=	#{upduser}	,
+			UPDDATE		=	SYSTIMESTAMP
+		WHERE
+			USER_KEY	=	#{userKey}		AND
+			CODE		=	#{code}
+	</update>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <select id="userCompanyCreditRatingLst" resultType="dexcore.member.vo.UserCompanyCreditRatingVO">
+		/*	UserDAO.userCompanyCreditRatingLst	*/
+		SELECT
+			<include refid="userCompanyCreditRatingColumns" />
+		FROM
+			DC_USER_COMPANY_CREDIT_RATING
+		WHERE
+			USER_KEY	= #{userKey}	AND
+			DEL_YN		= 'N'
+		ORDER BY
+			DECODE(CREDIT_YEAR, NULL, 0, 1) DESC, CREDIT_YEAR DESC, REGDATE DESC
+	</select>
+
+    <select id="userCompanyCreditRatingSel" resultType="dexcore.member.vo.UserCompanyCreditRatingVO">
+		/*	UserDAO.userCompanyCreditRatingSel	*/
+		SELECT
+			<include refid="userCompanyCreditRatingColumns" />
+		FROM
+			DC_USER_COMPANY_CREDIT_RATING
+		WHERE
+			USER_KEY	= #{userKey}	AND
+			CODE		= #{code}		AND
+			DEL_YN		= 'N'
+	</select>
+
+
+    <select id="userCompanyCreditYearCnt" parameterType="dexcore.member.vo.UserCompanyCreditRatingVO" resultType="int">
+		/*	UserDAO.userCompanyCreditYearCnt	*/
+		SELECT
+			COUNT(CREDIT_YEAR)	as	cnt
+		FROM
+			DC_USER_COMPANY_CREDIT_RATING
+		WHERE
+			USER_KEY	= #{userKey}		AND
+			CREDIT_YEAR	= #{creditYear}		AND
+			DEL_YN		= 'N'
+	</select>
+	
+	<insert id="userCompanyCreditRatingIns" parameterType="dexcore.member.vo.UserCompanyCreditRatingVO">
+		/*	UserDAO.userCompanyCreditRatingIns	*/
+		INSERT INTO
+			DC_USER_COMPANY_CREDIT_RATING(USER_KEY, CODE, CREDIT_YEAR, SALES, CREDIT_RANK, MONEY_RANK, NOTE, LINK_ID, DEL_YN, UPDUSER, UPDDATE, REGUSER, REGDATE)
+		VALUES(
+			#{userKey}			,
+			#{code}				,
+			#{creditYear}		,
+			#{sales}			,
+			#{creditRank}		,
+			#{moneyRank}		,
+			#{note}				,
+			#{linkId}			,
+			'N'					,
+			#{upduser}			,
+			SYSTIMESTAMP		,
+			#{reguser}			,
+			SYSTIMESTAMP
+		)
+	</insert>
+
+	<update id="userCompanyCreditRatingUpd" parameterType="dexcore.member.vo.UserCompanyCreditRatingVO">
+		/*	UserDAO.userCompanyCreditRatingUpd	*/
+		UPDATE
+			DC_USER_COMPANY_CREDIT_RATING
+		SET
+			CREDIT_YEAR			=	#{creditYear}	,
+			SALES				=	#{sales}		,
+			CREDIT_RANK			=	#{creditRank}	,
+			MONEY_RANK			=	#{moneyRank}	,
+			NOTE				=	#{note}			,
+			UPDUSER				=	#{upduser}		,
+			UPDDATE				=	SYSTIMESTAMP
+		WHERE
+			USER_KEY			=	#{userKey}	AND
+			CODE				=	#{code}
+	</update>
+
+	<update id="userCompanyCreditRatingDel" parameterType="dexcore.member.vo.UserCompanyCreditRatingVO">
+		/*	UserDAO.userCompanyCreditRatingDel	*/
+		UPDATE
+			DC_USER_COMPANY_CREDIT_RATING
+		SET
+			DEL_YN				=	'Y'				,
+			UPDUSER				=	#{upduser}		,
+			UPDDATE				=	SYSTIMESTAMP
+		WHERE
+			USER_KEY			=	#{userKey}	AND
+			CODE				=	#{code}
+	</update>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <select id="userCompanyLicenseLst" resultType="dexcore.member.vo.UserCompanyLicenseVO">
+		/*	UserDAO.userCompanyLicenseLst	*/
+		SELECT
+			<include refid="userCompanyLicenseColumns" />
+		FROM
+			DC_USER_COMPANY_LICENSE
+		WHERE
+			USER_KEY	= #{userKey}	AND
+			DEL_YN		= 'N'
+		ORDER BY
+			REGDATE DESC
+	</select>
+
+    <select id="userCompanyLicenseSel" resultType="dexcore.member.vo.UserCompanyLicenseVO">
+		/*	UserDAO.userCompanyLicenseSel	*/
+		SELECT
+			<include refid="userCompanyLicenseColumns" />
+		FROM
+			DC_USER_COMPANY_LICENSE
+		WHERE
+			USER_KEY	= #{userKey}	AND
+			CODE		= #{code}		AND
+			DEL_YN		= 'N'
+	</select>
+
+	<insert id="userCompanyLicenseIns" parameterType="dexcore.member.vo.UserCompanyLicenseVO">
+		/*	UserDAO.userCompanyLicenseIns	*/
+		INSERT INTO
+			DC_USER_COMPANY_LICENSE(USER_KEY, CODE, BUSINESS, MAIN_FIELD, REGISTER_NUMBER, REGISTER_DATE, ISSUING_INSTITUTION, LINK_ID, DEL_YN, UPDUSER, UPDDATE, REGUSER, REGDATE, ERP_SEQ)
+		VALUES(
+			#{userKey}				,
+			#{code}					,
+			#{business}				,
+			#{mainField}			,
+			#{registerNumber}		,
+			#{registerDate}			,
+			#{issuingInstitution}	,
+			#{linkId}				,
+			'N'						,
+			#{upduser}				,
+			SYSTIMESTAMP			,
+			#{reguser}				,
+			SYSTIMESTAMP			,
+			#{erpSeq}
+		)
+	</insert>
+
+	<update id="userCompanyLicenseUpd" parameterType="dexcore.member.vo.UserCompanyLicenseVO">
+		/*	UserDAO.userCompanyLicenseUpd	*/
+		UPDATE
+			DC_USER_COMPANY_LICENSE
+		SET
+			BUSINESS			=	#{business}				,
+			MAIN_FIELD			=	#{mainField}			,
+			REGISTER_NUMBER		=	#{registerNumber}		,
+			REGISTER_DATE		=	#{registerDate}			,
+			ISSUING_INSTITUTION	=	#{issuingInstitution}	,
+			UPDUSER				=	#{upduser}		,
+			UPDDATE				=	SYSTIMESTAMP
+		WHERE
+			USER_KEY			=	#{userKey}	AND
+			CODE				=	#{code}
+	</update>
+
+	<update id="userCompanyLicenseDel" parameterType="dexcore.member.vo.UserCompanyLicenseVO">
+		/*	UserDAO.userCompanyLicenseDel	*/
+		UPDATE
+			DC_USER_COMPANY_LICENSE
+		SET
+			DEL_YN				=	'Y'				,
+			UPDUSER				=	#{upduser}		,
+			UPDDATE				=	SYSTIMESTAMP
+		WHERE
+			USER_KEY			=	#{userKey}	AND
+			CODE				=	#{code}
+	</update>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <select id="userCompanyCertifiedLst" resultType="dexcore.member.vo.UserCompanyCertifiedVO">
+		/*	UserDAO.userCompanyCertifiedLst	*/
+		SELECT
+			<include refid="userCompanyCertifiedColumns" />
+		FROM
+			DC_USER_COMPANY_CERTIFIED
+		WHERE
+			USER_KEY	= #{userKey}	AND
+			DEL_YN		= 'N'
+		ORDER BY
+			REGDATE DESC
+	</select>
+
+    <select id="userCompanyCertifiedSel" resultType="dexcore.member.vo.UserCompanyCertifiedVO">
+		/*	UserDAO.userCompanyCertifiedSel	*/
+		SELECT
+			<include refid="userCompanyCertifiedColumns" />
+		FROM
+			DC_USER_COMPANY_CERTIFIED
+		WHERE
+			USER_KEY	= #{userKey}	AND
+			CODE		= #{code}		AND
+			DEL_YN		= 'N'
+	</select>
+
+	<insert id="userCompanyCertifiedIns" parameterType="dexcore.member.vo.UserCompanyCertifiedVO">
+		/*	UserDAO.userCompanyCertifiedIns	*/
+		INSERT INTO
+			DC_USER_COMPANY_CERTIFIED(USER_KEY, CODE, CERTIFIED_NUMBER, CERTIFIED_NAME, CERTIFIED_ORGAN, CERTIFIED_DATE, LINK_ID, DEL_YN, UPDUSER, UPDDATE, REGUSER, REGDATE)
+		VALUES(
+			#{userKey}				,
+			#{code}					,
+			#{certifiedNumber}		,
+			#{certifiedName}		,
+			#{certifiedOrgan}		,
+			#{certifiedDate}		,
+			#{linkId}				,
+			'N'						,
+			#{upduser}				,
+			SYSTIMESTAMP			,
+			#{reguser}				,
+			SYSTIMESTAMP
+		)
+	</insert>
+
+	<update id="userCompanyCertifiedUpd" parameterType="dexcore.member.vo.UserCompanyCertifiedVO">
+		/*	UserDAO.userCompanyCertifiedUpd	*/
+		UPDATE
+			DC_USER_COMPANY_CERTIFIED
+		SET
+			CERTIFIED_NUMBER	=	#{certifiedNumber}	,
+			CERTIFIED_NAME		=	#{certifiedName}	,
+			CERTIFIED_ORGAN		=	#{certifiedOrgan}	,
+			CERTIFIED_DATE		=	#{certifiedDate}	,
+			UPDUSER				=	#{upduser}			,
+			UPDDATE				=	SYSTIMESTAMP
+		WHERE
+			USER_KEY			=	#{userKey}	AND
+			CODE				=	#{code}
+	</update>
+
+	<update id="userCompanyCertifiedDel" parameterType="dexcore.member.vo.UserCompanyCertifiedVO">
+		/*	UserDAO.userCompanyCertifiedDel	*/
+		UPDATE
+			DC_USER_COMPANY_CERTIFIED
+		SET
+			DEL_YN				=	'Y'				,
+			UPDUSER				=	#{upduser}		,
+			UPDDATE				=	SYSTIMESTAMP
+		WHERE
+			USER_KEY			=	#{userKey}	AND
+			CODE				=	#{code}
+	</update>
+
+
+
+
+
+
+
+
+
+	<select id="userAuthSearchLst" parameterType="dexcore.member.vo.UserAuthVO" resultType="dexcore.member.vo.UserAuthVO">
+		/*	UserDAO.userAuthSearchLst	*/
+		SELECT
+			*
+		FROM
+		(
+			SELECT
+				ROWNUM	as	rnum	,
+				A.*
+			FROM
+			(
+				SELECT
+					<include refid="userAuthColumns" />
+				FROM
+					EBID_USER_AUTH A
+				WHERE
+					1 = 1
+					<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(userId)">
+						AND UPPER(USER_ID) LIKE '%' || UPPER(#{userId}) || '%'
+					</if>
+					<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(userName)">
+						AND USER_NAME LIKE '%' || #{userName} || '%'
+					</if>
+	
+					<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(schKeyValue)">
+						<choose>
+							<when test="schKeyWord == 'userIdName'">
+								AND
+								(
+									UPPER(A.USER_ID) LIKE '%' || UPPER(#{schKeyValue}) || '%' OR
+									UPPER(A.USER_NAME) LIKE '%' || UPPER(#{schKeyValue}) || '%' OR
+									UPPER(A.TEAM_NAME) LIKE '%' || UPPER(#{schKeyValue}) || '%' OR
+									UPPER(A.DUTY_NAME) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+								)
+							</when>
+							<otherwise></otherwise>
+						</choose>
+					</if>
+					<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(auth)">
+						<if test="'PROC'.equals(auth)">
+							AND AUTH IN ( 'MANAGER', 'ADMIN', 'SUPERADMIN' )
+						</if>
+					</if>
+				ORDER BY
+					UNO DESC
+			) A
+		)
+		WHERE
+			RNUM BETWEEN #{firstIndex} AND #{lastIndex}
+	</select>
+
+
+    <select id="userAuthSel" resultType="dexcore.member.vo.UserAuthVO">
+		/*	UserDAO.userAuthSel	*/
+		SELECT
+			<include refid="userAuthColumns" />
+		FROM
+			EBID_USER_AUTH A
+		WHERE
+			LOWER(A.USER_ID) =  LOWER(#{userId})
+	</select>
+
+	<select id="userAuthEmailSel" parameterType="String" resultType="dexcore.member.vo.UserAuthVO">
+		/* UserDAO.userAuthEmailSel */
+		SELECT
+			*
+		FROM(
+			SELECT
+				<include refid="userAuthColumns" />
+			FROM
+				EBID_USER_AUTH t1
+			WHERE
+				t1.EMAIL = #{email}
+		)
+		WHERE
+			ROWNUM = 1
+	</select>
+
+    <select id="userAuthUnoSel" resultType="dexcore.member.vo.UserAuthVO">
+		/*	UserDAO.userAuthUnoSel	*/
+		SELECT
+			<include refid="userAuthColumns" />
+		FROM
+			EBID_USER_AUTH A
+		WHERE
+			A.UNO	=  #{uno}
+	</select>
+
+	<select id="userAuthCnt" parameterType="dexcore.member.vo.UserAuthVO" resultType="int">
+		/*	UserDAO.userAuthSearchCnt	*/
+		SELECT
+			COUNT(UNO)	as	totalCnt
+		FROM
+			EBID_USER_AUTH A
+		WHERE
+			1 = 1
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(userId)">
+				AND UPPER(USER_ID) LIKE '%' || UPPER(#{userId}) || '%'
+			</if>
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(userName)">
+				AND USER_NAME LIKE '%' || #{userName} || '%'
+			</if>
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(schKeyValue)">
+				<choose>
+					<when test="schKeyWord == 'userIdName'">
+						AND
+						(
+							UPPER(A.USER_ID) LIKE '%' || UPPER(#{schKeyValue}) || '%' OR
+							UPPER(A.USER_NAME) LIKE '%' || UPPER(#{schKeyValue}) || '%' OR
+							UPPER(A.TEAM_NAME) LIKE '%' || UPPER(#{schKeyValue}) || '%' OR
+							UPPER(A.DUTY_NAME) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+						)
+					</when>
+					<otherwise></otherwise>
+				</choose>
+			</if>
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(auth)">
+				<if test="'PROC'.equals(auth)">
+					AND AUTH IN ( 'MANAGER', 'ADMIN', 'SUPERADMIN' )
+				</if>
+			</if>
+	</select>
+
+
+
+    <select id="legacyCompSel" resultType="dexcore.member.vo.LegacyCompVO">
+		/*	UserDAO.legacyCompSel	*/
+		SELECT
+			<include refid="legacyCompColumns" />
+		FROM
+			EBID_LEGACY_COMP A
+		WHERE
+			COMP_REG_NO =  #{compRegNo}
+	</select>
+
+	<select id="seqEbidComp" resultType="int">
+		SELECT 
+			SEQ_EBID_COMP.NEXTVAL 
+		FROM 
+			DUAL
+	</select>
+
+	<select id="userManagerMailLst" resultType="String">
+		SELECT T2.EMAIL
+		FROM DC_USER T1
+				 LEFT JOIN DC_USER_COMPANY_MANAGER T2 ON T1.USER_KEY = T2.USER_KEY
+		WHERE LOWER(T1.USER_ID) =  LOWER(#{userId})
+	</select>
+
+	<select id="passwordMailCodeCheck" resultType="String">
+		SELECT *
+		FROM (
+				 SELECT CERTI_CODE
+				 FROM DC_MAIL_CERTI
+				 WHERE LOWER(USER_ID) =  LOWER(#{userId})
+				 ORDER BY REG_DATE DESC
+			 )
+		WHERE ROWNUM = 1
+	</select>
+
+	<insert id="insertMailCerti" parameterType="map">
+		INSERT INTO DC_MAIL_CERTI(USER_ID, CERTI_CODE, REG_DATE)
+		VALUES(#{userId}, #{certiCode}, SYSDATE)
+	</insert>
+
+	<update id="updateUserPassword" parameterType="map">
+		UPDATE
+			DC_USER
+		SET
+			PASSWD			= #{passwd}			,
+			PASSWD_UPDDATE	= SYSTIMESTAMP
+		WHERE LOWER(USER_ID) =  LOWER(#{userId})
+	</update>
+
+<!--	윤리경영 실천 서약서 조회-->
+	<select id="userEthicalOath" resultType="String">
+		SELECT CONTENT
+		FROM DC_ETHICAL_OATH
+		WHERE REG_DATE = (
+			SELECT MAX(REG_DATE)
+			FROM DC_ETHICAL_OATH
+		)
+	</select>
+
+<!--	윤리경영 실천 서약서 동의 체크-->
+	<select id="userEthicalOathChk" parameterType="String" resultType="int">
+		SELECT COUNT(*)
+		FROM DC_ETHICAL_OATH T1
+				 LEFT JOIN DC_ETHICAL_AGREE T2 ON T1.CNO = T2.ETHICAL_CNO
+		WHERE T1.REG_DATE = (
+			SELECT MAX(REG_DATE)
+			FROM DC_ETHICAL_OATH
+		)
+		  AND T2.USER_KEY = #{userKey}
+	</select>
+
+<!--	윤리경영 실천 서약서 동의-->
+	<insert id="userEthicalAgreeIns" parameterType="String">
+		INSERT INTO DC_ETHICAL_AGREE (ETHICAL_CNO, USER_KEY, AGREE_DATE)
+		VALUES (
+		   (SELECT CNO
+			FROM DC_ETHICAL_OATH
+			WHERE REG_DATE = (SELECT MAX(REG_DATE) FROM DC_ETHICAL_OATH)),
+		   #{userKey},
+		   SYSDATE
+	   )
+	</insert>
+
+	<!--	개인정보 방침 조회-->
+	<select id="userPrivacyPolicy" resultType="String">
+		SELECT CONTENT
+		FROM DC_PRIVACY_POLICY
+		WHERE REG_DATE = (
+			SELECT MAX(REG_DATE)
+			FROM DC_PRIVACY_POLICY
+		)
+	</select>
+
+	<!--	개인정보 방침 동의 체크-->
+	<select id="userPrivacyPolicyChk" parameterType="String" resultType="int">
+		SELECT COUNT(*)
+		FROM DC_PRIVACY_POLICY T1
+				 LEFT JOIN DC_PRIVACY_AGREE T2 ON T1.CNO = T2.PRIVACY_CNO
+		WHERE T1.REG_DATE = (
+			SELECT MAX(REG_DATE)
+			FROM DC_PRIVACY_POLICY
+		)
+		  AND T2.USER_KEY = #{userKey}
+	</select>
+
+	<!--	개인정보 방침 동의 동의-->
+	<insert id="userPrivacyAgreeIns" parameterType="String">
+		INSERT INTO DC_PRIVACY_AGREE (PRIVACY_CNO, USER_KEY, AGREE_DATE)
+		VALUES (
+				   (SELECT CNO
+					FROM DC_PRIVACY_POLICY
+					WHERE REG_DATE = (SELECT MAX(REG_DATE) FROM DC_PRIVACY_POLICY)),
+				   #{userKey},
+				   SYSDATE
+			   )
+	</insert>
+</mapper>

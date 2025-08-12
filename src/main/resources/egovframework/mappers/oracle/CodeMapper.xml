@@ -1,0 +1,335 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="CodeDAO">
+
+	<sql id="codeGroupColumns">
+		TBL_CD	as	tblCd		,
+		GRP_CD	as	grpCd		,
+		GRP_NM	as	grpNm		,
+		MEMO	as	memo		,
+		UPDDATE	as	upddate		,
+		REGDATE	as	regdate
+	</sql>
+
+	<sql id="codeColumns">
+		TBL_CD		as	tblCd		,
+		GRP_CD		as	grpCd		,
+		CODE		as	code		,
+		CODE_NM		as	codeNm		,
+		MEMO		as	memo		,
+		ORDERS		as	orders		,
+		USE_YN		as	useYn		,
+		DEL_YN		as	delYn		,
+		UPDUSER		as	upduser		,
+		UPDDATE		as	upddate		,
+		REGUSER		as	reguser		,
+		REGDATE		as	regdate
+	</sql>
+
+	<select id="codeGroupSearchLst" parameterType="dexcore.cmmn.vo.CodeGroupSearchVO" resultType="dexcore.cmmn.vo.CodeGroupSearchVO">
+		/*	CodeDAO.codeGroupSearchLst	*/
+		SELECT
+			*
+		FROM
+		(
+			SELECT
+				ROWNUM	as	rnum	,
+				A.*
+			FROM
+			(
+				SELECT
+					<include refid="codeGroupColumns" />,
+					(
+						SELECT 
+							COUNT(CODE) 
+						FROM
+							DC_CMMN_CODE
+						WHERE	
+							GRP_CD	= A.GRP_CD	AND
+							DEL_YN	= 'N'
+					)	as	codeCnt
+				FROM
+					DC_CMMN_CODE_GROUP A
+				WHERE
+					DEL_YN	= 'N'
+					<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(grpCd)">
+						AND GRP_CD LIKE '%' || UPPER(#{grpCd}) || '%'
+					</if>
+					<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(grpNm)">
+						AND GRP_NM LIKE '%' || #{grpNm} || '%'
+					</if>
+					<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(code)">
+						AND GRP_CD IN(
+							SELECT 
+								GRP_CD 
+							FROM 
+								DC_CMMN_CODE 
+							WHERE 
+								CODE LIKE '%' || UPPER(#{code}) || '%'
+						)
+					</if>
+					<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(codeNm)">
+						AND GRP_CD IN(
+							SELECT 
+								GRP_CD 
+							FROM 
+								DC_CMMN_CODE 
+							WHERE 
+								CODE_NM LIKE '%' || #{codeNm} || '%'
+						)
+					</if>
+				ORDER BY
+					REGDATE DESC
+			) A
+		)
+		WHERE
+			RNUM BETWEEN #{firstIndex} AND #{lastIndex}
+	</select>
+
+	<select id="codeGroupSel" parameterType="dexcore.cmmn.vo.CodeGroupVO" resultType="dexcore.cmmn.vo.CodeGroupVO">
+		/*	CodeDAO.codeGroupSel	*/
+		SELECT
+			<include refid="codeGroupColumns" />
+		FROM
+			DC_CMMN_CODE_GROUP
+		WHERE
+			TBL_CD	= UPPER(#{tblCd})	AND
+			GRP_CD	= UPPER(#{grpCd})
+	</select>
+
+	<select id="codeGroupSearchCnt" parameterType="dexcore.cmmn.vo.CodeGroupSearchVO" resultType="int">
+		/*	CodeDAO.codeGroupSearchCnt	*/
+		SELECT
+			COUNT(GRP_CD)	as	totalCnt
+		FROM
+			DC_CMMN_CODE_GROUP
+		WHERE
+			DEL_YN	= 'N'
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(grpCd)">
+				AND GRP_CD LIKE '%' || UPPER(#{grpCd}) || '%'
+			</if>
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(grpNm)">
+				AND GRP_NM LIKE '%' || #{grpNm} || '%'
+			</if>
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(code)">
+				AND GRP_CD IN(
+					SELECT 
+						GRP_CD 
+					FROM 
+						DC_CMMN_CODE 
+					WHERE 
+						CODE LIKE '%' || UPPER(#{code}) || '%'
+				)
+			</if>
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(codeNm)">
+				AND GRP_CD IN(
+					SELECT 
+						GRP_CD 
+					FROM 
+						DC_CMMN_CODE 
+					WHERE 
+						CODE_NM LIKE '%' || #{codeNm} || '%'
+				)
+			</if>
+	</select>
+
+	<insert id="codeGroupIns" parameterType="dexcore.cmmn.vo.CodeGroupVO">
+		/*	CodeDAO.codeGroupIns	*/
+		INSERT INTO
+			DC_CMMN_CODE_GROUP
+			(
+				TBL_CD		,
+				GRP_CD		,
+				GRP_NM		,
+				MEMO		,
+				UPDUSER		,
+				UPDDATE		,
+				REGUSER		,
+				REGDATE
+			)
+		VALUES(
+			UPPER(#{tblCd})	,
+			UPPER(#{grpCd})	,
+			#{grpNm}		,
+			#{memo}			,
+			#{upduser}		,
+			SYSTIMESTAMP	,
+			#{reguser}		,
+			SYSTIMESTAMP
+		)
+	</insert>
+
+	<update id="codeGroupUpd" parameterType="dexcore.cmmn.vo.CodeGroupVO">
+		/*	CodeDAO.codeGroupUpd	*/
+		UPDATE
+			DC_CMMN_CODE_GROUP
+		SET
+			GRP_NM		=	#{grpNm}		,
+			MEMO		=	#{memo}			,
+			UPDUSER		=	#{upduser}		,
+			UPDDATE		=	SYSTIMESTAMP
+		WHERE
+			GRP_CD		=	UPPER(#{grpCd})
+	</update>
+
+	<update id="codeGroupDel" parameterType="dexcore.cmmn.vo.CodeGroupVO">
+		/*	CodeDAO.codeGroupDel	*/
+		UPDATE
+			DC_CMMN_CODE_GROUP
+		SET
+			DEL_YN		=	'Y'				,
+			UPDUSER		=	#{upduser}		,
+			UPDDATE		=	SYSTIMESTAMP
+		WHERE
+			DEL_YN		=	'N'				AND
+			GRP_CD		=	UPPER(#{grpCd})
+	</update>
+
+	<select id="codeLst" parameterType="dexcore.cmmn.vo.CodeVO" resultType="dexcore.cmmn.vo.CodeVO">
+		/*	CodeDAO.codeLst	*/
+		SELECT
+			<include refid="codeColumns" />
+		FROM
+			DC_CMMN_CODE
+		WHERE
+			DEL_YN	=	'N'
+		<choose>
+			<when test="arrTbl == null">
+				AND TBL_CD	= UPPER(#{tblCd})
+			</when>
+			<otherwise>
+				AND TBL_CD IN
+		        <foreach collection="arrTbl" item="item" index="index" open="(" close=")" separator=",">
+					UPPER('${item}')
+		        </foreach>
+			</otherwise>
+		</choose>
+		<choose>
+			<when test="arrGrp == null">
+				AND GRP_CD	= UPPER(#{grpCd})
+			</when>
+			<otherwise>
+				AND GRP_CD IN
+		        <foreach collection="arrGrp" item="item" index="index" open="(" close=")" separator=",">
+					UPPER('${item}')
+		        </foreach>
+			</otherwise>
+		</choose>
+		ORDER BY 
+			ORDERS ASC
+	</select>
+
+	<select id="codeSel" parameterType="dexcore.cmmn.vo.CodeVO" resultType="dexcore.cmmn.vo.CodeVO">
+		/*	CodeDAO.codeSel	*/
+		SELECT
+			<include refid="codeColumns" />
+		FROM
+			DC_CMMN_CODE
+		WHERE
+			GRP_CD	= UPPER(#{grpCd})	AND
+			CODE	= UPPER(#{code})	AND
+			DEL_YN	= 'N'
+	</select>
+	
+	<select id="codeCnt" parameterType="dexcore.cmmn.vo.CodeVO" resultType="int">
+		/*	CodeDAO.codeCnt	*/
+		SELECT
+			COUNT(1)	as	totalCnt
+		FROM
+			DC_CMMN_CODE A
+		WHERE
+			UPPER(A.TBL_CD)	=	UPPER(#{tblCd})	AND
+			UPPER(A.GRP_CD)	=	UPPER(#{grpCd})	AND
+			UPPER(A.CODE)	=	UPPER(#{code})	AND
+			DEL_YN			= 'N'
+	</select>
+
+	<insert id="codeIns" parameterType="dexcore.cmmn.vo.CodeVO">
+	    <selectKey resultType="int" keyProperty="orders" order="BEFORE">
+			SELECT 
+				NVL(MAX(ORDERS), 0) + 1 
+			FROM 
+				DC_CMMN_CODE 
+			WHERE 
+				GRP_CD = UPPER(#{grpCd})
+	    </selectKey>
+		/*	CodeDAO.codeIns	*/
+		INSERT INTO
+			DC_CMMN_CODE
+			(
+				TBL_CD		,
+				GRP_CD		,
+				CODE		,
+				CODE_NM		,
+				MEMO		,
+				ORDERS		,
+				USE_YN		,
+				DEL_YN		,
+				UPDUSER		,
+				UPDDATE		,
+				REGUSER		,
+				REGDATE
+			)
+		VALUES(
+			UPPER(#{tblCd})	,
+			UPPER(#{grpCd})	,
+			#{code}			,
+			#{codeNm}		,
+			#{memo}			,
+			#{orders}		,
+			'Y'				,
+			'N'				,
+			#{upduser}		,
+			SYSTIMESTAMP	,
+			#{reguser}		,
+			SYSTIMESTAMP	
+		)
+	</insert>
+
+	<update id="codeUpd" parameterType="dexcore.cmmn.vo.CodeVO">
+		/*	CodeDAO.codeUpd	*/
+		UPDATE
+			DC_CMMN_CODE
+		SET
+			CODE_NM		=	#{codeNm}		,
+			MEMO		=	#{memo}			,
+			USE_YN		=	#{useYn}		,
+			UPDUSER		=	#{upduser}		,
+			UPDDATE		=	SYSTIMESTAMP
+		WHERE
+			TBL_CD	= UPPER(#{tblCd})	AND
+			GRP_CD	= UPPER(#{grpCd})	AND
+			CODE	= UPPER(#{code})	AND
+			DEL_YN	= 'N'
+	</update>
+
+	<update id="codeDel" parameterType="dexcore.cmmn.vo.CodeVO">
+		/*	CodeDAO.codeDel	*/
+		UPDATE
+			DC_CMMN_CODE
+		SET
+			DEL_YN		=	'Y'				,
+			UPDUSER		=	#{upduser}		,
+			UPDDATE		=	SYSTIMESTAMP
+		WHERE
+			TBL_CD	= UPPER(#{tblCd})	AND
+			GRP_CD	= UPPER(#{grpCd})	AND
+			CODE	= UPPER(#{code})	AND
+			DEL_YN	= 'N'
+	</update>
+
+	<update id="codeOrdersUpd">
+		/*	CodeDAO.codeOrdersUpd	*/
+		UPDATE
+			DC_CMMN_CODE
+		SET
+			ORDERS		=	#{orders}
+		WHERE
+			TBL_CD	= UPPER(#{tblCd})	AND
+			GRP_CD	= UPPER(#{grpCd})	AND
+			CODE	= UPPER(#{code})	AND
+			DEL_YN	= 'N'
+	</update>
+
+</mapper>

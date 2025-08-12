@@ -1,0 +1,329 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="MenuDAO">
+
+	<sql id="menuColumns">
+		MENU_ID				as	menuId			,
+		MENU_UP_ID			as	menuUpId		,
+		MENU_NM				as	menuNm			,
+		ICON				as	icon			,
+		URL					as	url				,
+		PARAM				as	param			,
+		SECURITY_PATTERN	as	securityPattern	,
+		SEPARATOR_YN		as	separatorYn		,
+		ORDERS				as	orders			,
+		USE_YN				as	useYn			,
+		UPDUSER				as	upduser			,
+		UPDDATE				as	upddate			,
+		REGUSER				as	reguser			,
+		REGDATE				as	regdate
+	</sql>
+
+	<select id="menuLst" parameterType="dexcore.cmmn.vo.MenuVO" resultType="dexcore.cmmn.vo.MenuVO">
+		SELECT
+			LEVEL 				as	lvl				, 
+			MENU_ID				as	menuId			, 
+			MENU_UP_ID			as	menuUpId		, 
+			MENU_NM				as	menuNm			,
+			ICON				as	icon			, 
+			URL					as	url				,
+			PARAM				as	param			,
+			SECURITY_PATTERN	as	securityPattern	,
+			SEPARATOR_YN		as	separatorYn		,
+			ORDERS				as	orders			,
+			USE_YN				as	useYn			,
+			CONNECT_BY_ISLEAF	as	isLeaf
+		FROM
+			DC_CMMN_MENU
+		WHERE
+		<choose>
+			<when test="@org.apache.commons.lang3.StringUtils@isEmpty(menuUpId)">
+				MENU_UP_ID IS NULL
+			</when>
+			<otherwise>
+				MENU_UP_ID	= #{menuUpId}			
+			</otherwise>
+		</choose>
+		START WITH 
+			MENU_UP_ID IS NULL
+		CONNECT BY PRIOR 
+			MENU_ID = MENU_UP_ID
+		ORDER BY 
+			ORDERS ASC
+	</select>
+
+	<select id="menuCmmnLst" parameterType="dexcore.cmmn.vo.MenuVO" resultType="dexcore.cmmn.vo.MenuVO">
+		SELECT 
+			LEVEL 				as	lvl				, 
+			MENU_ID				as	menuId			, 
+			MENU_UP_ID			as	menuUpId		, 
+			MENU_NM				as	menuNm			,
+			ICON				as	icon			, 
+			URL					as	url				,
+			PARAM				as	param			,
+			SECURITY_PATTERN	as	securityPattern	,
+			SEPARATOR_YN		as	separatorYn		,
+			CONNECT_BY_ISLEAF	as	isLeaf
+		FROM 
+			DC_CMMN_MENU
+		WHERE 
+			USE_YN = 'Y'
+			<choose>
+				<when test="arrRoles != null and arrRoles.length != 0">
+					AND MENU_ID IN (
+						SELECT MENU_ID FROM DC_CMMN_MENU_ROLE WHERE ROLE_CD IN
+				        <foreach collection="arrRoles" item="item" index="index" open="(" close=")" separator=",">
+							#{item}
+				        </foreach>
+			        )
+				</when>
+				<otherwise>
+					AND MENU_ID IS NULL
+				</otherwise>
+			</choose>
+		START WITH 
+			MENU_UP_ID IS NULL
+		CONNECT BY PRIOR 
+			MENU_ID = MENU_UP_ID
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(useYn)">
+				<if test='useYn.equals("Y")'>
+					AND USE_YN = 'Y'
+				</if>
+			</if>
+		ORDER SIBLINGS BY ORDERS
+ 	</select>
+
+	<select id="menuSel" parameterType="dexcore.cmmn.vo.MenuVO" resultType="dexcore.cmmn.vo.MenuVO">
+		SELECT
+			<include refid="menuColumns" />
+		FROM
+			DC_CMMN_MENU
+		WHERE
+			MENU_ID		= #{menuId}			
+	</select>
+
+	<select id="menuLevelLst" parameterType="dexcore.cmmn.vo.MenuVO" resultType="dexcore.cmmn.vo.MenuVO">
+		SELECT 
+			LEVEL 				as	lvl			, 
+			MENU_ID				as	menuId		, 
+			MENU_UP_ID			as	menuUpId	, 
+			MENU_NM				as	menuNm		,
+			ICON				as	icon		, 
+			CONNECT_BY_ISLEAF	as	isLeaf
+		FROM 
+			DC_CMMN_MENU
+		START WITH 
+			MENU_ID = #{menuId}
+		CONNECT BY PRIOR 
+			MENU_UP_ID = MENU_ID
+		ORDER BY 
+			LVL DESC
+	</select>
+
+	<select id="menuCmmnDepthLst" parameterType="dexcore.cmmn.vo.MenuVO" resultType="dexcore.cmmn.vo.MenuVO">
+		SELECT 
+			LEVEL 				as	lvl			, 
+			MENU_ID				as	menuId		, 
+			MENU_UP_ID			as	menuUpId	, 
+			MENU_NM				as	menuNm		,
+			ICON				as	icon		,
+			URL					as	url			,
+			PARAM				as	param		,
+			CONNECT_BY_ISLEAF	as	isLeaf
+		FROM 
+			DC_CMMN_MENU
+		START WITH 
+			MENU_ID = #{mnId}
+		CONNECT BY PRIOR 
+			MENU_UP_ID = MENU_ID 
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(useYn)">
+				<if test='useYn.equals("Y")'>
+					AND USE_YN = 'Y'
+				</if>
+			</if>
+		ORDER BY 
+			LVL DESC
+	</select>
+
+	<select id="menuCmmnSubDepthLst" parameterType="dexcore.cmmn.vo.MenuVO" resultType="dexcore.cmmn.vo.MenuVO">
+		SELECT 
+			LEVEL 				as	lvl				, 
+			MENU_ID				as	menuId			, 
+			MENU_UP_ID			as	menuUpId		, 
+			MENU_NM				as	menuNm			, 
+			ICON				as	icon			,
+			URL					as	url				,
+			PARAM				as	param			,
+			SECURITY_PATTERN	as	securityPattern	,
+			CONNECT_BY_ISLEAF	as	isLeaf
+		FROM 
+			DC_CMMN_MENU
+		START WITH 
+			MENU_ID =  #{menuUpId}
+		CONNECT BY PRIOR 
+			MENU_ID = MENU_UP_ID
+		ORDER BY 
+			LVL asc
+	</select>
+	
+	<select id="menuEntiretyLst" parameterType="dexcore.cmmn.vo.MenuVO" resultType="dexcore.cmmn.vo.MenuVO">
+		SELECT
+			LEVEL 								as	lvl			, 
+			MENU_ID								as	menuId		, 
+			MENU_UP_ID							as	menuUpId	, 
+			MENU_NM								as	menuNm		,
+			ICON								as	icon		,
+			ORDERS								as	orders		,
+			UPDUSER								as	upduser		,
+			UPDDATE								as	upddate		,
+			REGUSER								as	reguser		,
+			REGDATE								as	regdate		,
+			CONNECT_BY_ISLEAF					as	isLeaf		,
+			SYS_CONNECT_BY_PATH(ORDERS,'-')	 	as	menuNoPath	,
+			SYS_CONNECT_BY_PATH(MENU_NM,' / ')	as	menuNmPath
+		FROM
+			DC_CMMN_MENU A
+		START WITH 
+			MENU_UP_ID IS NULL
+		CONNECT BY PRIOR 
+			MENU_ID = MENU_UP_ID
+		ORDER 
+			SIBLINGS BY ORDERS
+	</select>
+
+	<select id="menuSubCnt" parameterType="dexcore.cmmn.vo.MenuVO" resultType="int">
+		SELECT
+			COUNT(MENU_ID)	as	totalCnt	
+		FROM
+			DC_CMMN_MENU
+		WHERE
+			MENU_UP_ID	= #{menuId}
+	</select>
+
+	<select id="menuSubLst" parameterType="dexcore.cmmn.vo.MenuVO" resultType="dexcore.cmmn.vo.MenuVO">
+		SELECT
+			<include refid="menuColumns" />
+		FROM
+			DC_CMMN_MENU
+		START WITH 
+			MENU_ID = #{menuId}
+		CONNECT BY PRIOR 
+			MENU_ID = MENU_UP_ID 
+	</select>
+	
+	<insert id="menuIns" parameterType="dexcore.cmmn.vo.MenuVO">
+	    <selectKey resultType="int" keyProperty="orders" order="BEFORE">
+			SELECT 
+				NVL(MAX(ORDERS), 0) + 1 
+			FROM 
+				DC_CMMN_MENU 
+			WHERE 
+				<choose>
+					<when test="@org.apache.commons.lang3.StringUtils@isNotEmpty(menuUpId)">
+						MENU_UP_ID = #{menuUpId}
+					</when>
+					<otherwise>
+						MENU_UP_ID IS NULL	
+					</otherwise>
+				</choose>
+	    </selectKey>
+		INSERT INTO 
+			DC_CMMN_MENU(
+				MENU_ID				, 
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(menuUpId)">
+				MENU_UP_ID			, 
+			</if>				
+				MENU_NM				,
+				ICON				,
+				URL					,
+				PARAM				,
+				SECURITY_PATTERN	,
+				SEPARATOR_YN		,
+				ORDERS				,
+				USE_YN 				,
+				UPDUSER				, 
+				UPDDATE				,
+				REGUSER				, 
+				REGDATE
+			)
+		VALUES(
+			#{menuId}			,
+		<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(menuUpId)">
+			#{menuUpId}			, 
+		</if>				
+			#{menuNm}			,
+			#{icon}				,
+			#{url}				,
+			#{param}			,
+			#{securityPattern}	,			
+			#{separatorYn}		,
+			#{orders}			, 
+			#{useYn}			,
+			#{upduser}			,
+			SYSTIMESTAMP		,
+			#{reguser}			,
+			SYSTIMESTAMP
+		)
+	</insert>
+
+	<update id="menuUpd">
+		UPDATE 
+			DC_CMMN_MENU
+		SET
+			MENU_NM				=	#{menuNm}			,
+			ICON				=	#{icon}				,
+			URL					=	#{url}				,
+			PARAM				=	#{param}			,
+			SECURITY_PATTERN	=	#{securityPattern}	,
+			SEPARATOR_YN		=	#{separatorYn}		,
+			USE_YN				=	#{useYn}			,
+			UPDUSER				=	#{upduser}			,
+			UPDDATE				=	SYSTIMESTAMP
+		WHERE
+			MENU_ID				=	#{menuId}
+	</update>
+
+	<update id="menuOrdersUpd">
+		UPDATE
+			DC_CMMN_MENU
+		SET
+			ORDERS		=	#{orders}
+		WHERE
+			MENU_ID		=	#{menuId}
+	</update>
+
+	<update id="menuOrdersInitUpd" parameterType="dexcore.cmmn.vo.MenuVO">
+		UPDATE
+			DC_CMMN_MENU
+		SET
+			ORDERS		=	ORDERS - 1
+		WHERE
+			<choose>
+				<when test="menuUpId == null || menuUpId == ''">
+					MENU_UP_ID IS NULL
+				</when>
+				<otherwise>
+					MENU_UP_ID	=	#{menuUpId}					
+				</otherwise>
+			</choose>
+			AND ORDERS		<![CDATA[ >= ]]>	#{orders}
+	</update>
+
+	<update id="menuUseUpd">
+		UPDATE
+			DC_CMMN_MENU
+		SET
+			USE_YN	=	#{useYn}
+		WHERE
+			MENU_ID	=	#{menuId}
+	</update>
+
+	<delete id="menuDel">
+		DELETE FROM
+			DC_CMMN_MENU
+		WHERE
+			MENU_ID	= #{menuId}
+	</delete>
+
+</mapper>

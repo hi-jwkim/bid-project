@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE tiles-definitions PUBLIC
+     "-//Apache Software Foundation//DTD Tiles Configuration 3.0//EN"
+     "http://tiles.apache.org/dtds/tiles-config_3_0.dtd">
+<tiles-definitions>
+
+	<definition name="mypage.company.info" extends="default">
+		<put-attribute name="title"         value="마이페이지" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/mypage/company/javascript/mypageCompanyInfo_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/mypage/company/mypageCompanyInfo.jsp" />
+	</definition>
+
+	<definition name="mypage.company.upd" extends="default">
+		<put-attribute name="title"         value="마이페이지" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/mypage/company/javascript/mypageCompanyUpd_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/mypage/company/mypageCompanyUpd.jsp" />
+	</definition>
+
+	<definition name="mypage.company.manager.lst" extends="default">
+		<put-attribute name="title"         value="마이페이지 / 담당자 정보" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/mypage/company/javascript/mypageCompanyManagerLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/mypage/company/mypageCompanyManagerLst.jsp" />
+	</definition>
+
+	<definition name="mypage.company.service.lst" extends="default">
+		<put-attribute name="title"         value="마이페이지 / 품목&amp;공종&amp;주요거래처(용역)" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/mypage/company/javascript/mypageCompanyServiceLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/mypage/company/mypageCompanyServiceLst.jsp" />
+	</definition>
+
+	<definition name="mypage.company.facilities.lst" extends="default">
+		<put-attribute name="title"         value="마이페이지 / 품목 &amp; 공종 &amp; 주요거래처(설비)" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/mypage/company/javascript/mypageCompanyFacilitiesLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/mypage/company/mypageCompanyFacilitiesLst.jsp" />
+	</definition>
+
+	<definition name="mypage.company.construct.lst" extends="default">
+		<put-attribute name="title"         value="마이페이지 / 품목&amp;공종&amp;주요거래처(공사)" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/mypage/company/javascript/mypageCompanyConstructLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/mypage/company/mypageCompanyConstructLst.jsp" />
+	</definition>
+
+	<definition name="mypage.company.credit.rating.lst" extends="default">
+		<put-attribute name="title"         value="마이페이지 / 신용평가" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/mypage/company/javascript/mypageCompanyCreditRatingLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/mypage/company/mypageCompanyCreditRatingLst.jsp" />
+	</definition>
+
+	<definition name="mypage.company.license.lst" extends="default">
+		<put-attribute name="title"         value="마이페이지 / 보유면허" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/mypage/company/javascript/mypageCompanyLicenseLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/mypage/company/mypageCompanyLicenseLst.jsp" />
+	</definition>
+
+	<definition name="mypage.company.certified.lst" extends="default">
+		<put-attribute name="title"         value="마이페이지 / 인증 및 기타" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/mypage/company/javascript/mypageCompanyCertifiedLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/mypage/company/mypageCompanyCertifiedLst.jsp" />
+	</definition>
+
+	<definition name="mypage.company.passwd.upd" extends="default">
+		<put-attribute name="title"         value="마이페이지 / 비밀번호 변경" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/mypage/company/javascript/mypageCompanyPasswdUpd_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/mypage/company/mypageCompanyPasswdUpd.jsp" />
+	</definition>
+
+</tiles-definitions>

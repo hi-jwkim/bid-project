@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="MailQueueDAO">
+
+	<insert id="mailQueueIns" parameterType="dexcore.cmmn.vo.MailQueueVO">
+		INSERT INTO
+		    DC_MAIL_QUEUE (
+		                   IDX,
+		                   "GROUP",
+		                   SUBJECT,
+		                   SENDER_ID,
+		                   SENDER_EMAIL,
+		                   RECEIVER_ID,
+		                   RECEIVER_EMAIL,
+		                   RECEIVER_TYPE,
+		                   SEND_YN,
+						   FAIL_RSN,
+		                   OPT1,
+		                   OPT2,
+		                   OPT3,
+		                   OPT4,
+		                   OPT5,
+		                   OPT6,
+		                   REF_DIR_PATH,
+		                   REF_FILE_NAME,
+		                   REG_TIME
+		)
+		VALUES
+		    (
+		     SEQ_DC_MAIL_QUEUE.NEXTVAL,
+		     #{group},
+		     #{subject},
+		     #{senderId},
+		     #{senderEmail},
+		     #{receiverId},
+		     #{receiverEmail},
+		     #{receiverType},
+		     NVL(#{sendYn}, 'N'),
+			 #{failRsn},
+		     #{opt1},
+		     #{opt2},
+		     #{opt3},
+		     #{opt4},
+		     #{opt5},
+		     #{opt6},
+		     #{refDirPath},
+		     #{refFileName},
+		     SYSTIMESTAMP
+			)
+	</insert>
+
+	<select id="mailQueueSel" parameterType="dexcore.cmmn.vo.MailQueueSearchVO" resultType="dexcore.cmmn.vo.MailQueueVO">
+		SELECT
+		    t1.*
+		FROM
+		    DC_MAIL_QUEUE t1
+		WHERE
+		    t1.IDX = #{idx}
+	</select>
+
+	<select id="mailQueueLst" parameterType="dexcore.cmmn.vo.MailQueueSearchVO" resultType="dexcore.cmmn.vo.MailQueueVO">
+		SELECT
+		    t1.*
+		FROM
+		    DC_MAIL_QUEUE t1
+		WHERE
+			1 = 1
+				<if test="dateType != null and dateType != ''">
+					<choose>
+						<when test='"today".equals(dateType)'>
+							AND TO_CHAR(t1.REG_TIME, 'YYYY-MM-DD') = TO_CHAR(SYSTIMESTAMP, 'YYYY-MM-DD')
+						</when>
+		    			<otherwise>
+							AND TO_CHAR(t1.REG_TIME, 'YYYY-MM-DD') = #{searchDate}
+						</otherwise>
+					</choose>
+				</if>
+				<if test="group != null and group != ''">
+					AND t1."GROUP" = #{group}
+				</if>
+				<if test="senderId != null and senderId != ''">
+					AND t1.SENDER_ID = #{senderId}
+				</if>
+				<if test="senderEmail != null and senderEmail != ''">
+					AND t1.SENDER_EMAIL = #{senderEmail}
+				</if>
+				<if test="receiverId != null and receiverId !=''">
+					AND t1.RECEIVER_ID = #{receiverId}
+				</if>
+				<if test="receiverEmail != null and receiverEmail != ''">
+					AND t1.RECEIVER_EMAIL = #{receiverEmail}
+				</if>
+				<if test="receiverType != null and receiverType != ''">
+					AND t1.RECEIVER_TYPE = #{receiverType}
+				</if>
+				<if test="sendYn != null and sendYn != ''">
+					AND t1.SEND_YN = #{sendYn}
+				</if>
+				<if test="refDirPath != null and refDirPath != ''">
+					AND t1.REF_DIR_PATH like '%' || #{refDirPath} || '%'
+				</if>
+				<if test="refFileName != null and refFileName != ''">
+					AND t1.REF_FILE_NAME like '%' || #{refFileName} || '%'
+				</if>
+	</select>
+
+	<update id="mailQueueUpd" parameterType="dexcore.cmmn.vo.MailQueueVO">
+		UPDATE
+		    DC_MAIL_QUEUE t1
+		SET
+		    t1.SEND_YN = #{sendYn},
+			<if test="failRsn != null and failRsn != ''">
+		    	t1.FAIL_RSN = #{failRsn},
+			</if>
+		    t1.SEND_TIME = SYSTIMESTAMP
+		WHERE
+			<choose>
+				<when test="idx != null and idx != ''">
+					t1.IDX = #{idx}
+				</when>
+		    	<otherwise>
+					t1."GROUP" = #{group}
+				</otherwise>
+			</choose>
+			<if test="receiverType != null and receiverType != ''">
+					AND t1.RECEIVER_TYPE = #{receiverType}
+			</if>
+		<selectKey keyColumn="IDX" keyProperty="idx" order="AFTER" resultType="Integer">
+			SELECT
+				LAST_NUMBER - 1
+			FROM
+				USER_SEQUENCES
+			WHERE
+			    SEQUENCE_NAME = 'SEQ_DC_MAIL_QUEUE'
+		</selectKey>
+	</update>
+
+
+	<select id="projectBidLst" parameterType="dexcore.project.vo.ProjectBidVO" resultType="dexcore.project.vo.ProjectBidVO">
+		SELECT
+		    *
+		FROM
+		    DC_PROJECT_BID t1
+		WHERE
+		    t1.BID_END = #{bidEnd}
+	</select>
+
+	<select id="projectContractLst" parameterType="dexcore.project.vo.ProjectContractVO" resultType="dexcore.project.vo.ProjectContractVO">
+
+	</select>
+
+
+</mapper>

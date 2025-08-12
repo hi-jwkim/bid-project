@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE tiles-definitions PUBLIC
+     "-//Apache Software Foundation//DTD Tiles Configuration 3.0//EN"
+     "http://tiles.apache.org/dtds/tiles-config_3_0.dtd">
+<tiles-definitions>
+
+	<definition name="project.lst" extends="default">
+		<put-attribute name="title"         value="프로젝트 관리" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/project/javascript/projectSearchLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/project/projectSearchLst.jsp" />
+	</definition>
+
+	<definition name="project.bidding.company.ins" extends="default">
+		<put-attribute name="title"         value="전자입찰" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/project/javascript/projectBiddingCompanyIns_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/project/projectBiddingCompanyIns.jsp" />
+	</definition>
+
+	<definition name="project.bidding.manager.lst" extends="default">
+		<put-attribute name="title"         value="전자입찰" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/project/javascript/projectBiddingManagerLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/project/projectBiddingManagerLst.jsp" />
+	</definition>
+
+	<definition name="project.bidding.le.lst" extends="default">
+		<put-attribute name="title"         value="전자입찰" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/project/javascript/projectBiddingLeLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/project/projectBiddingLeLst.jsp" />
+	</definition>
+
+	<definition name="project.bidding.anyone.sel" extends="default">
+		<put-attribute name="title"         value="전자입찰" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/project/javascript/projectBiddingAnyoneSel_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/project/projectBiddingAnyoneSel.jsp" />
+	</definition>
+
+	<definition name="project.bidding.ins" extends="default">
+		<put-attribute name="title"         value="전자입찰" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/project/javascript/projectBiddingIns_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/project/projectBiddingIns.jsp" />
+	</definition>
+
+	<definition name="project.bidding.upd" extends="default">
+		<put-attribute name="title"         value="전자입찰" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/project/javascript/projectBiddingUpd_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/project/projectBiddingUpd.jsp" />
+	</definition>
+
+	<definition name="project.bidding.lst" extends="default">
+		<put-attribute name="title"         value="전자입찰" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/project/javascript/projectBiddingLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/project/projectBiddingLst.jsp" />
+	</definition>
+
+	<definition name="project.bidding.sel" extends="default">
+		<put-attribute name="title"         value="전자입찰" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/project/javascript/projectBiddingSel_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/project/projectBiddingSel.jsp" />
+	</definition>
+
+	<definition name="project.bidding.info" extends="none">
+		<put-attribute name="title"         value="전자입찰" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/project/javascript/projectBiddingInfo_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/project/projectBiddingInfo.jsp" />
+	</definition>
+
+	<definition name="project.contract.lst" extends="default">
+		<put-attribute name="title"         value="전자계약" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/project/javascript/projectContractLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/project/projectContractLst.jsp" />
+	</definition>
+
+	<definition name="project.contract.sel" extends="default">
+		<put-attribute name="title"         value="전자계약" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/project/javascript/projectContractSel_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/project/projectContractSel.jsp" />
+	</definition>
+
+	<definition name="project.contract.ins" extends="default">
+		<put-attribute name="title"         value="전자계약" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/project/javascript/projectContractIns_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/project/projectContractIns.jsp" />
+	</definition>
+
+	<definition name="project.contract.upd" extends="default">
+		<put-attribute name="title"         value="전자계약" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/project/javascript/projectContractUpd_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/project/projectContractUpd.jsp" />
+	</definition>
+
+	<definition name="project.contract.change.upd" extends="default">
+		<put-attribute name="title"         value="전자계약" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/project/javascript/projectContractChangeUpd_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/project/projectContractChangeUpd.jsp" />
+	</definition>
+
+
+
+	<definition name="project.contract.revenuestamp.purchase.check" extends="none">
+		<put-attribute name="title"         value="전자계약" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/project/javascript/projectContractRevenuestampPurchaseCheck_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/project/projectContractRevenuestampPurchaseCheck.jsp" />
+	</definition>
+
+	<definition name="project.contract.revenuestamp.purchase.issue" extends="none">
+		<put-attribute name="title"         value="전자계약" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/project/javascript/projectContractRevenuestampPurchaseIssue_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/project/projectContractRevenuestampPurchaseIssue.jsp" />
+	</definition>
+
+
+
+
+	<!-- 
+	<definition name="project.public.bidding.lst" extends="default">
+		<put-attribute name="title"         value="전자 입찰" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/project/javascript/projectOngoingBiddingLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/project/projectOngoingBiddingLst.jsp" />
+	</definition>
+
+	<definition name="project.public.bidding.sel" extends="default">
+		<put-attribute name="title"         value="전자 입찰" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/project/javascript/projectOngoingBiddingSel_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/project/projectOngoingBiddingSel.jsp" />
+	</definition>
+
+	<definition name="project.ongoing.bidding.lst" extends="default">
+		<put-attribute name="title"         value="전자 입찰" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/project/javascript/projectOngoingBiddingLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/project/projectOngoingBiddingLst.jsp" />
+	</definition>
+
+	<definition name="project.ongoing.bidding.sel" extends="default">
+		<put-attribute name="title"         value="전자 입찰" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/project/javascript/projectOngoingBiddingSel_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/project/projectOngoingBiddingSel.jsp" />
+	</definition>
+
+	<definition name="project.complete.bidding.lst" extends="default">
+		<put-attribute name="title"         value="전자 입찰" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/project/javascript/projectCompleteBiddingLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/project/projectCompleteBiddingLst.jsp" />
+	</definition>
+
+	<definition name="project.complete.bidding.sel" extends="default">
+		<put-attribute name="title"         value="전자 입찰" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/project/javascript/projectOngoingBiddingSel_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/project/projectOngoingBiddingSel.jsp" />
+	</definition>
+
+
+
+
+ 
+	<definition name="project.ongoing.contract.lst" extends="default">
+		<put-attribute name="title"         value="전자 계약" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/project/javascript/projectOngoingContractLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/project/projectOngoingContractLst.jsp" />
+	</definition>
+
+	<definition name="project.ongoing.contract.sel" extends="default">
+		<put-attribute name="title"         value="전자 입찰" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/project/javascript/projectOngoingBiddingSel_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/project/projectOngoingBiddingSel.jsp" />
+	</definition>
+
+	<definition name="project.complete.contract.lst" extends="default">
+		<put-attribute name="title"         value="전자 계약" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/project/javascript/projectCompleteContractLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/project/projectCompleteContractLst.jsp" />
+	</definition>
+ 	-->
+</tiles-definitions>

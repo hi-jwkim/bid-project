@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="SendMailDAO">
+
+	<select id="currentDbTime" resultType="java.sql.Date">
+		/* SendMailDAO.currentDbTime */
+		SELECT
+		    SYSDATE
+		FROM
+		    DUAL
+	</select>
+
+	<select id="theDayBeforeDbTime" resultType="java.sql.Date">
+		/* SendMailDAO.theDayBeforeDbTime */
+		SELECT
+		    TRUNC(SYSDATE) - 1
+		FROM
+		    DUAL
+	</select>
+
+</mapper>

@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="BbsDAO">
+
+	<sql id="bbsTblColumns">
+		TBL				as	tbl			,
+		TITLE			as	title		,
+		PDS_YN			as	pdsYn		,
+		PDS_FILE_TYPE	as	pdsFileType	,
+		PDS_FILE_SIZE	as	pdsFileSize	,
+		UPDUSER			as	upduser		,
+		UPDDATE			as	upddate		,
+		REGUSER			as	reguser		,
+		REGDATE			as	regdate
+	</sql>
+	
+	<sql id="bbsColumns">
+		TBL			as	tbl			,
+		CODE		as	code		,
+		TITLE		as	title		,
+		USER_NAME	as	userName	,
+		DETAIL		as	detail		,
+		INQUIRY		as	inquiry		,
+		LINK_ID		as	linkId		,
+		IP			as	ip			,
+		DEL_YN		as	delYn		,
+		UPDUSER		as	upduser		,
+		UPDDATE		as	upddate		,
+		REGUSER		as	reguser		,
+		REGDATE		as	regdate
+	</sql>
+
+
+	<select id="bbsTblSel" parameterType="dexcore.bbs.vo.BbsTblVO" resultType="dexcore.bbs.vo.BbsTblVO">
+		SELECT
+			<include refid="bbsTblColumns" />
+		FROM
+			DC_BBS_TBL
+		WHERE
+			TBL = #{tbl}			
+	</select>
+	
+
+
+
+	<select id="bbsSearchLst" parameterType="dexcore.bbs.vo.BbsSearchVO" resultType="dexcore.bbs.vo.BbsSearchVO">
+		SELECT
+			*
+		FROM
+		(
+			SELECT
+				ROWNUM	as	rnum	,
+				A.*
+			FROM
+			(
+				SELECT
+					<include refid="bbsColumns" />
+				FROM
+					DC_BBS A
+				WHERE
+					TBL		= #{tbl} AND
+					DEL_YN	= 'N'
+					<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(schKeyValue)">
+						AND 
+						<choose>
+							<when test="schKeyWord == 'title'">
+								TITLE LIKE '%' || #{schKeyValue} || '%' 
+							</when>
+							<when test="schKeyWord == 'detail'">
+								DETAIL LIKE '%' || #{schKeyValue} || '%'
+							</when>
+							<when test="schKeyWord == 'titleDetail'">
+								(TITLE LIKE '%' || #{schKeyValue} || '%' OR DETAIL LIKE '%' || #{schKeyValue} || '%')
+							</when>
+							<otherwise>
+								USER_NAME LIKE '%' || #{schKeyValue} || '%'
+							</otherwise>
+						</choose>
+					</if>
+				ORDER BY 
+					REGDATE DESC
+			) A
+		)
+		WHERE
+			RNUM BETWEEN #{firstIndex} AND #{lastIndex}
+	</select>
+
+
+
+	<select id="bbsSearchCnt" parameterType="dexcore.bbs.vo.BbsSearchVO" resultType="int">
+		SELECT
+			COUNT(1)	as	totalCnt
+		FROM
+			DC_BBS
+		WHERE
+			TBL		= #{tbl} AND
+			DEL_YN	= 'N'
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(schKeyValue)">
+				AND 
+				<choose>
+					<when test="schKeyWord == 'title'">
+						TITLE LIKE '%' || #{schKeyValue} || '%' 
+					</when>
+					<when test="schKeyWord == 'detail'">
+						DETAIL LIKE '%' || #{schKeyValue} || '%'
+					</when>
+					<when test="schKeyWord == 'titleDetail'">
+						(TITLE LIKE '%' || #{schKeyValue} || '%' OR DETAIL LIKE '%' || #{schKeyValue} || '%')
+					</when>
+					<otherwise>
+						USER_NAME LIKE '%' || #{schKeyValue} || '%'
+					</otherwise>
+				</choose>
+			</if>
+	</select>
+
+	<select id="bbsSel" parameterType="dexcore.bbs.vo.BbsVO" resultType="dexcore.bbs.vo.BbsVO">
+		SELECT
+			<include refid="bbsColumns" />
+		FROM
+			DC_BBS
+		WHERE
+			TBL		=	#{tbl}	AND
+			CODE	=	#{code}			
+	</select>
+
+
+	<insert id="bbsIns" parameterType="dexcore.bbs.vo.BbsVO">
+		INSERT INTO
+			DC_BBS
+			(
+				TBL			,
+				CODE		,
+				TITLE		,
+				USER_NAME	,
+				DETAIL		,
+				INQUIRY		,
+				LINK_ID		,
+				DEL_YN		,
+				IP			,
+				UPDUSER		,
+				UPDDATE		,
+				REGUSER		,
+				REGDATE
+			)
+		VALUES(
+			#{tbl}				,
+			#{code}				,
+			#{title}			,
+			#{userName}			,
+			#{detail}			,
+			0					,
+			#{linkId}			,
+			'N'					,
+			#{ip}				,
+			#{upduser}			,
+			SYSTIMESTAMP		,
+			#{reguser}			,
+			SYSTIMESTAMP
+		)
+	</insert>
+
+
+	<update id="bbsUpd" parameterType="dexcore.bbs.vo.BbsVO">
+		<!-- BbsDAO.bbsUpd -->
+		UPDATE
+			DC_BBS
+		SET
+			TITLE		=	#{title}	,
+			USER_NAME	=	#{userName}	,
+			DETAIL		=	#{detail}	,
+			IP			=	#{ip}		,
+			UPDUSER		=	#{upduser}	,
+			UPDDATE		=	SYSTIMESTAMP
+		WHERE
+			TBL		=	#{tbl}	AND
+			CODE	=	#{code}			
+	</update>
+
+	<update id="bbsInquiryPlusUpd" parameterType="dexcore.bbs.vo.BbsVO">
+		<!-- BbsDAO.bbsInquiryPlusUpd -->
+		UPDATE
+			DC_BBS
+		SET
+			INQUIRY	=	INQUIRY + 1
+		WHERE
+			TBL		=	#{tbl}	AND
+			CODE	=	#{code}			
+	</update>
+
+	<update id="bbsDel" parameterType="dexcore.bbs.vo.BbsVO">
+		<!-- BbsDAO.bbsDel -->
+		UPDATE
+			DC_BBS
+		SET
+			DEL_YN  = 'Y',
+			IP 		= #{ip},
+			UPDUSER = #{upduser},
+			UPDDATE = SYSTIMESTAMP
+		WHERE
+			TBL		=	#{tbl}	AND
+			CODE	=	#{code}			
+	</update>
+
+</mapper>

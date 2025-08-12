@@ -1,0 +1,108 @@
+div.modal-backdrop{
+	z-index : 1030
+}
+
+.table-responsive tr{
+	white-space:nowrap;
+}
+
+.white-space-nowrap{
+	white-space:nowrap;
+}
+
+.display-none {
+	display: none;
+}
+
+.display-block {
+	display: block;
+}
+
+.card {
+	--card-box-shadow : 0 0 0 1px rgba(0, 0, 0, 0.15),var(--box-shadow);
+}
+
+
+.txt_line_free {
+	width: inherit;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.txt_line_300 {
+	width:300px;
+	overflow:hidden;
+	text-overflow:ellipsis;
+	white-space:nowrap;
+}
+.txt_line_600 {
+	width:600px;
+	overflow:hidden;
+	text-overflow:ellipsis;
+	white-space:nowrap;
+}
+.txt_line_900 {
+	width:900px;
+	overflow:hidden;
+	text-overflow:ellipsis;
+	white-space:nowrap;
+}
+.txt_line_50vw {
+	width:50vw;
+	overflow:hidden;
+	text-overflow:ellipsis;
+	white-space:nowrap;
+}
+
+.hrefLink {
+	cursor:pointer
+}
+
+#tableWrapper {
+    height: 600px;
+    overflow: auto;
+}
+#tableWrapper .userListTable {
+    border: 0px;
+    border-collapse: collapse;
+}
+#tableWrapper .userListTable th {
+    position: sticky;
+    top: 0px;
+}
+
+.newBadgeSize{
+	padding-top:3px;
+	padding-left:5px;
+	padding-right:5px;
+	padding-bottom:3px;
+}
+
+div>a.download:hover {
+   text-decoration: underline;
+}
+
+span>a.download:hover {
+   text-decoration: underline;
+}
+
+div>a.download{
+	display:block;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+div.sticky-header {
+	overflow: auto;
+	border-collapse: collapse;
+	width: 100%;
+	background: white
+}
+
+div.sticky-header thead th {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	background: #F3F4F6;
+}

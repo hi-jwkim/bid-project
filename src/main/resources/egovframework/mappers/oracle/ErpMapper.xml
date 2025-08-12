@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="ErpDAO">
+
+	<select id="getErpRegisterData" parameterType="int" resultType="dexcore.erp.vo.ErpVO">
+		SELECT
+		    1 as COMPANY_ID,
+			t1.COMP_KEY,
+		    t1.COMPANY_KOR as VENDOR_NAME,
+		    t1.COMPANY_ENG as VENDOR_ENG_NAME,
+		    REPLACE(t1.COMP_ID, '-') as VENDOR_NO,
+		    t1.CSSN as VENDOR_COR_NO,
+		    '01' as VENDOR_TYPE,
+		    t1.ZIP_CODE as POSTAL_CODE,
+		    t1.ADDRESS as ADDRESS01,
+		    t1.ADDRESS_DETAIL as ADDRESS02,
+		    t1.CEO as REPRESENTATIVE,
+		    t1.EMAIL as MAIN_MAIL_ID,
+		    t1.TEL as MAIN_TEL_NO,
+		    '00' as APPROVAL_STATUS,
+		    t1.COMP_KEY as EB_VENDOR_KEY,
+		    'https://bid.htenc.co.kr' || t1.COMP_REG_COPY_FILE as VENDOR_PIC_URL,
+		    t1.ACCOUNT_BANK as BANK_CODE,
+		    t1.ACCOUNT_NUMBER as ACCOUNT_CODE,
+		    t1.ACCOUNT_DEPOSITOR as ACCOUNT_OWN,
+		    'https://bid.htenc.co.kr' || t1.ACCOUNT_COPY_FILE as ACCOUNT_PIC_URL
+		FROM
+		    V_EBID_COMP_ERP t1
+		WHERE
+		    t1.CNO = #{cno}
+	</select>
+
+	<select id="getCompTypeList" parameterType="String" resultType="String">
+		SELECT
+		    t1.COMP_TYPE_CODE
+		FROM
+		    V_EBID_COMP_TYPE_ERP t1
+		WHERE
+		    t1.COMP_KEY = #{userId}
+	</select>
+
+</mapper>

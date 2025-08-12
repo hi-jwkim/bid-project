@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE tiles-definitions PUBLIC
+     "-//Apache Software Foundation//DTD Tiles Configuration 3.0//EN"
+     "http://tiles.apache.org/dtds/tiles-config_3_0.dtd">
+<tiles-definitions>
+
+	<definition name="notification.lst" extends="default">
+		<put-attribute name="title"         value="알림 내역" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/notification/javascript/notificationLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/notification/notificationLst.jsp" />
+	</definition>
+
+</tiles-definitions>

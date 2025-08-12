@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="MailDAO">
+
+	<select id="mailDataLst" parameterType="dexcore.cmmn.vo.MailVO" resultType="dexcore.cmmn.vo.MailVO">
+		SELECT
+			t1.PROJECT_NO,
+			t5.JOB_NAME AS PROJECT_NAME,
+			t1.BID_NO,
+			t1.BID_TITLE AS BID_NAME,
+			t1.BID_TYPE,
+			t1.BID_STATE,
+			t1.BID_BEGIN,
+			t1.BID_END,
+			t3.CNO_STATE,
+			MAX(t4.INAPPROPRIATE_YN) as INAPPROPRIATE_YN,
+			t2.CNO,
+			t2.USER_KEY,
+			t2.COMPANY_KOR,
+			t2.EMAIL AS COMPANY_EMAIL,
+			MAX(t4.ESTIMATE_ID) AS ESTIMATE_ID,
+			MAX(t4.BID_MONEY) AS BID_MONEY,
+			t1.BID_ORDER,
+			t1.ESTIMATE_ORDER,
+			t4.BID_ORDER AS COMP_BID_ORDER,
+			MAX(t4.ESTIMATE_ORDER) AS COMP_ESTIMATE_ORDER,
+			t1.CREATE_UNO,
+			t6.USER_NAME AS CREATE_NAME,
+			t1.CREATE_EMAIL,
+			t1.CREATE_TEL,
+			t1.LE_UNO,
+			t7.USER_NAME AS LE_NAME,
+			t1.LE_TEL,
+			t1.LE_EMAIL,
+			DECODE(MAX(t4.CNO_STATE), 'SB', 'O', 'X') AS IS_WIN
+		FROM
+			DC_PROJECT_BID t1
+			JOIN DC_PROJECT_BID_CNO t3 ON t1.BID_NO = t3.BID_NO
+			JOIN DC_USER_COMPANY t2 ON t3.CNO = t2.CNO
+			LEFT JOIN DC_PROJECT_BID_CNO_ESTIMATE t4 ON t1.BID_NO = t4.BID_NO AND t3.CNO = t4.CNO
+			LEFT JOIN EBID_PROJECT t5 ON t1.PROJECT_NO = t5.JNO
+			LEFT JOIN EBID_USER_AUTH t6 ON t1.CREATE_UNO = t6.UNO
+			LEFT JOIN EBID_USER_AUTH t7 ON t1.LE_UNO  = t7.UNO
+		WHERE
+			t1.PROJECT_NO = #{projectNo}
+			AND t1.BID_NO = #{bidNo}
+			AND (
+			-- 견적
+				(t1.ESTIMATE_ORDER IS NULL AND t1.BID_ORDER = 0)
+				-- 재견적
+				OR (t1.ESTIMATE_ORDER IS NULL AND t1.BID_ORDER > 0 AND ((t3.CNO_STATE = 'O' AND t1.BID_ORDER - 1 = t4.BID_ORDER) OR (t3.CNO_STATE IS NULL AND t1.BID_ORDER = t4.BID_ORDER)))
+				-- 최종견적
+				OR (t1.ESTIMATE_ORDER IS NOT NULL AND t1.BID_ORDER = t4.BID_ORDER AND (t1.ESTIMATE_ORDER = 1 OR (t1.ESTIMATE_ORDER = t4.ESTIMATE_ORDER) OR (t1.BID_STATE != 'SB' AND t1.ESTIMATE_ORDER - 1 = t4.ESTIMATE_ORDER)))
+			)
+		GROUP BY
+			t1.PROJECT_NO,
+			t5.JOB_NAME,
+			t1.BID_NO,
+			t1.BID_TITLE,
+			t1.BID_TYPE,
+			t1.BID_STATE,
+			t1.BID_BEGIN,
+			t1.BID_END,
+			t3.CNO_STATE,
+			t2.CNO,
+			t2.USER_KEY,
+			t2.COMPANY_KOR,
+			t2.EMAIL,
+			t1.BID_ORDER,
+			t1.ESTIMATE_ORDER,
+			t4.BID_ORDER,
+			t1.CREATE_UNO,
+			t6.USER_NAME,
+			t1.CREATE_TEL,
+			t1.CREATE_EMAIL,
+			t1.LE_UNO,
+			t7.USER_NAME,
+			t1.LE_TEL,
+			t1.LE_EMAIL
+	</select>
+
+	<select id="mailDataSel" parameterType="dexcore.cmmn.vo.MailVO" resultType="dexcore.cmmn.vo.MailVO">
+			<choose>
+				<when test="bidNo != null and bidNo != ''">
+					SELECT
+						t1.PROJECT_NO,
+						t2.JOB_NAME AS PROJECT_NAME,
+						t1.BID_NO,
+						t1.BID_TITLE AS BID_NAME,
+						t1.BID_TYPE,
+						t1.BID_STATE,
+						t1.BID_BEGIN,
+						t1.BID_END,
+						t1.BID_ORDER,
+						t1.CREATE_UNO,
+						t3.USER_NAME AS CREATE_NAME,
+						t1.CREATE_TEL,
+						t1.CREATE_EMAIL,
+						t1.LE_UNO,
+						t4.USER_NAME AS LE_NAME,
+						t1.LE_TEL,
+						t1.LE_EMAIL
+					FROM
+						DC_PROJECT_BID t1
+						LEFT JOIN EBID_PROJECT t2 ON t1.PROJECT_NO = t2.JNO
+						LEFT JOIN EBID_USER_AUTH t3 ON t1.CREATE_UNO = t3.UNO
+						LEFT JOIN EBID_USER_AUTH t4 ON t1.LE_UNO  = t4.UNO
+					WHERE
+						t1.PROJECT_NO = #{projectNo}
+						AND t1.BID_NO = #{bidNo}
+				</when>
+				<when test="contractNo != null and contractNo !=''">
+					WITH MAXVALUES AS (
+						SELECT
+							MAX(t6.PROJECT_NO) AS PROJECT_NO,
+							MAX(t2.JOB_NAME) AS PROJECT_NAME,
+							MAX(t6.BID_NO) AS BID_NO,
+							MAX(t1.BID_TITLE) AS BID_NAME
+						FROM
+							DC_PROJECT_CONTRACT t6
+							LEFT JOIN EBID_PROJECT t2 ON t6.PROJECT_NO = t2.JNO
+							LEFT JOIN DC_PROJECT_BID t1 ON t6.BID_NO = t1.BID_NO
+						WHERE
+							t6.PROJECT_NO = #{projectNo}
+							AND t6.CONTRACT_NO = #{contractNo}
+					), LATESTVALUES AS (
+						SELECT
+							*
+						FROM (
+							SELECT
+								t6.CONTRACT_NO,
+								t6.CONTRACT_ORDER,
+								t6.TITLE AS CONTRACT_NAME,
+								t6.MONETARY_UNIT AS BID_MONEY_UNIT,
+								t6.DOWN_PAYMENT AS BID_MONEY,
+								t3.UNO AS CREATE_UNO,
+								t3.USER_NAME AS CREATE_NAME,
+								t3.EMAIL AS CREATE_EMAIL,
+								t3.TEL AS CREATE_TEL,
+								t7.COMPANY_KOR AS COMPANY_KOR,
+								t5.USER_NAME AS STAFF_NAME,
+								t5.EMAIL AS STAFF_EMAIL,
+								t5.CODE AS USER_KEY,
+								t6.REVENUE_STAMP,
+								t6.SIGDATE,
+								t6.REGDATE
+							FROM
+								DC_PROJECT_CONTRACT t6
+								LEFT JOIN EBID_USER_AUTH t3 ON t3.UNO = t6.REGUSER
+								LEFT JOIN DC_USER_COMPANY_MANAGER t5 ON t6.CNO_MANAGER = t5.CODE
+								LEFT JOIN DC_USER_COMPANY t7 ON t5.USER_KEY = t7.USER_KEY
+							WHERE
+								t6.PROJECT_NO = #{projectNo}
+								AND t6.CONTRACT_NO = #{contractNo}
+								ORDER BY
+								t6.REGDATE DESC
+						)
+						WHERE
+							ROWNUM = 1
+					)
+					SELECT
+						t1.*,
+						t2.*
+					FROM
+						MAXVALUES t1,
+						LATESTVALUES t2
+				</when>
+			</choose>
+
+	</select>
+
+</mapper>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="DEBUG">
+    <Appenders>
+        <Console name="LogToConsole" target="SYSTEM_OUT">
+            <PatternLayout pattern="%d{HH:mm:ss.SSS} >> [%t] [ %-5level ] %logger{36} - %msg%n"/>
+        </Console>
+    </Appenders>
+    <Loggers>
+        <logger name="log4jdbc.log4j2" level="off" additivity="false">
+            <AppenderRef ref="LogToConsole" />
+        </logger>
+        <logger name="log4jdbc.debug" level="off" additivity="false">
+            <AppenderRef ref="LogToConsole" />
+        </logger>
+        <logger name="org.apache.commons" level="warn" additivity="false">
+            <AppenderRef ref="LogToConsole" />
+        </logger>
+        <logger name="_org.springframework.web.servlet.HandlerMapping.Mappings" level="warn" additivity="false">
+            <AppenderRef ref="LogToConsole" />
+        </logger>
+        <logger name="org.mybatis" level="warn">
+            <AppenderRef ref="LogToConsole" />
+        </logger>
+        <logger name="org.apache" level="warn">
+            <AppenderRef ref="LogToConsole" />
+        </logger>
+        <logger name="org.springframework" level="warn">
+            <AppenderRef ref="LogToConsole" />
+        </logger>
+        <Root level="debug">
+            <AppenderRef ref="LogToConsole"/>
+        </Root>
+    </Loggers>
+</Configuration>

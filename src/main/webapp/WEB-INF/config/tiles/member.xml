@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE tiles-definitions PUBLIC
+     "-//Apache Software Foundation//DTD Tiles Configuration 3.0//EN"
+     "http://tiles.apache.org/dtds/tiles-config_3_0.dtd">
+<tiles-definitions>
+
+	<definition name="member.user.company.application.lst" extends="default">
+		<put-attribute name="title"         value="협력업체" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/member/user/company/javascript/userCompanyApplicationLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/member/user/company/userCompanyApplicationLst.jsp" />
+	</definition>
+
+	<definition name="member.user.company.application.sel" extends="default">
+		<put-attribute name="title"         value="협력업체" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/member/user/company/javascript/userCompanyApplicationSel_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/member/user/company/userCompanyApplicationSel.jsp" />
+	</definition>
+
+	<definition name="member.user.company.lst" extends="default">
+		<put-attribute name="title"         value="협력업체 관리" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/member/user/company/javascript/userCompanyLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/member/user/company/userCompanyLst.jsp" />
+	</definition>
+
+	<definition name="member.user.company.sel" extends="default">
+		<put-attribute name="title"         value="협력업체 관리" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/member/user/company/javascript/userCompanySel_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/member/user/company/userCompanySel.jsp" />
+	</definition>
+
+	<definition name="member.user.company.ins" extends="default">
+		<put-attribute name="title"         value="협력업체 관리" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/member/user/company/javascript/userCompanyIns_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/member/user/company/userCompanyIns.jsp" />
+	</definition>
+
+	<definition name="member.user.company.upd" extends="default">
+		<put-attribute name="title"         value="협력업체 관리" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/member/user/company/javascript/userCompanyUpd_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/member/user/company/userCompanyUpd.jsp" />
+	</definition>
+
+	<definition name="member.user.auth.lst" extends="default">
+		<put-attribute name="title"         value="운영자 관리" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/member/user/auth/javascript/userAuthLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/member/user/auth/userAuthLst.jsp" />
+	</definition>
+
+
+
+	<definition name="member.user.company.item.lst" extends="default">
+		<put-attribute name="title"         value="협력업체 관리 / 취급항목" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/member/user/company/javascript/userCompanyItemLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/member/user/company/userCompanyItemLst.jsp" />
+	</definition>
+
+	<definition name="member.user.manager.lst" extends="default">
+		<put-attribute name="title"         value="운영자 관리" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/member/user/manager/javascript/userManagerLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/member/user/manager/userManagerLst.jsp" />
+	</definition>
+
+	<definition name="member.user.manager.sel" extends="default">
+		<put-attribute name="title"         value="운영자 관리" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/member/user/manager/javascript/userManagerSel_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/member/user/manager/userManagerSel.jsp" />
+	</definition>
+
+	<definition name="member.user.manager.ins" extends="default">
+		<put-attribute name="title"         value="운영자 관리" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/member/user/manager/javascript/userManagerIns_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/member/user/manager/userManagerIns.jsp" />
+	</definition>
+
+	<definition name="member.user.manager.upd" extends="default">
+		<put-attribute name="title"         value="운영자 관리" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/member/user/manager/javascript/userManagerUpd_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/member/user/manager/userManagerUpd.jsp" />
+	</definition>
+
+	<definition name="member.user.manager.login.history.lst" extends="default">
+		<put-attribute name="title"         value="로그인 내역" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/member/user/manager/javascript/userManagerLoginHistoryLst_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/member/user/manager/userManagerLoginHistoryLst.jsp" />
+	</definition>
+
+	<definition name="member.cmmn.passwd.upd" extends="default">
+		<put-attribute name="title"         value="비밀번호 변경" />
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/member/cmmn/javascript/passwdUpd_JS.jsp" />
+		<put-attribute name="body" 			value="/WEB-INF/jsp/dexcore/mngr/member/cmmn/passwdUpd.jsp" />
+	</definition>
+
+</tiles-definitions>

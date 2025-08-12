@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="MenuRoleDAO">
+
+	<sql id="menuRoleColumns">
+		MENU_ID			as	menuId		,
+		ROLE_CD			as	roleCd		,
+		REGUSER			as	reguser		,
+		REGDATE			as	regdate
+	</sql>
+
+	<select id="menuRoleLst" parameterType="dexcore.cmmn.vo.MenuRoleVO" resultType="dexcore.cmmn.vo.MenuRoleVO">
+		SELECT
+			<include refid="menuRoleColumns" />
+		FROM
+			DC_CMMN_MENU_ROLE
+		WHERE
+			1 = 1
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(roleCd)">
+				AND ROLE_CD	= #{roleCd}
+			</if>
+	</select>
+
+
+	<select id="menuRoleCnt" parameterType="dexcore.cmmn.vo.MenuRoleVO" resultType="int">
+		SELECT
+			COUNT(1)	as	totalCnt
+		FROM
+			DC_CMMN_MENU_ROLE A
+		WHERE
+			A.MENU_ID =  #{menuId}	AND
+			<choose>
+				<when test="arrRoles != null and arrRoles.length != 0">
+					A.ROLE_CD IN
+			        <foreach collection="arrRoles" item="item" index="index" open="(" close=")" separator=",">
+						#{item}
+			        </foreach>
+				</when>
+				<otherwise>
+					ROLE_CD IS NULL
+				</otherwise>
+			</choose>
+	</select>
+
+	<insert id="menuRoleIns" parameterType="dexcore.cmmn.vo.MenuRoleVO">
+		INSERT INTO
+			DC_CMMN_MENU_ROLE(
+				MENU_ID	,
+				ROLE_CD	,
+				REGUSER	,
+				REGDATE
+			)
+		VALUES(
+			#{menuId}		,
+			#{roleCd}		,
+			#{reguser}		,
+			SYSTIMESTAMP
+		)
+	</insert>
+
+	<delete id="menuRoleDel" parameterType="dexcore.cmmn.vo.MenuRoleVO">
+		DELETE FROM
+			DC_CMMN_MENU_ROLE
+		WHERE
+			MENU_ID	= #{menuId}
+	</delete>
+
+	<delete id="menuRoleCdDel" parameterType="dexcore.cmmn.vo.MenuRoleVO">
+		DELETE FROM
+			DC_CMMN_MENU_ROLE
+		WHERE
+			ROLE_CD	= #{roleCd}
+	</delete>
+
+	<select id="menuRoleMappingLst" parameterType="dexcore.cmmn.vo.MenuRoleMappingVO" resultType="dexcore.cmmn.vo.MenuRoleMappingVO">
+		SELECT 
+			B.MENU_ID			as	menuId			, 
+			A.ROLE_CD			as	roleCd			, 
+			B.SECURITY_PATTERN	as	securityPattern
+		FROM 
+			DC_CMMN_MENU_ROLE A,
+			DC_CMMN_MENU B
+		WHERE
+			A.MENU_ID					= B.MENU_ID AND
+			B.USE_YN					= 'Y' AND
+			LENGTH(SECURITY_PATTERN)	!= 0
+	</select>
+
+</mapper>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE tiles-definitions PUBLIC
+     "-//Apache Software Foundation//DTD Tiles Configuration 3.0//EN"
+     "http://tiles.apache.org/dtds/tiles-config_3_0.dtd">
+<tiles-definitions>
+
+	<definition name="sign.login" extends="none_sider">
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/sign/javascript/login_JS.jsp" />
+		<put-attribute name="body"			value="/WEB-INF/jsp/dexcore/mngr/sign/login.jsp" />
+	</definition>
+
+	<definition name="sign.sso" extends="none_sider">
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/sign/javascript/sso_JS.jsp" />
+		<put-attribute name="body"			value="/WEB-INF/jsp/dexcore/mngr/sign/sso.jsp" />
+	</definition>
+
+	<definition name="sign.denied" extends="none_sider">
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/sign/javascript/denied_JS.jsp" />
+		<put-attribute name="body"			value="/WEB-INF/jsp/dexcore/mngr/sign/denied.jsp" />
+	</definition>
+
+	<definition name="sign.register.form" extends="none_sider">
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/sign/javascript/registerForm_JS.jsp" />
+		<put-attribute name="body"			value="/WEB-INF/jsp/dexcore/mngr/sign/registerForm.jsp" />
+	</definition>
+
+	<definition name="sign.loginTest" extends="none_sider">
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/sign/javascript/loginTest_JS.jsp" />
+		<put-attribute name="body"			value="/WEB-INF/jsp/dexcore/mngr/sign/loginTest.jsp" />
+	</definition>
+
+	<definition name="sign.password" extends="none_sider">
+		<put-attribute name="javascript"	value="/WEB-INF/jsp/dexcore/mngr/sign/javascript/passwordUpd_JS.jsp" />
+		<put-attribute name="body"			value="/WEB-INF/jsp/dexcore/mngr/sign/passwordUpd.jsp" />
+	</definition>
+
+</tiles-definitions>

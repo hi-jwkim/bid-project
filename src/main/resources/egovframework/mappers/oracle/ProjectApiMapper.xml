@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="ProjectApiDAO">
+
+	<select id="apiSignList" resultType="dexcore.project.vo.ProjectApiVO">
+	<!-- ProjectApiDAO.apiSignList -->
+		SELECT
+		    USER_ID as userId,
+		    CODE as code,
+		    MODULE_KEY as moduleKey,
+		    REG_DATE as regDate,
+		    ACT_DATE as actDate
+		FROM
+		    DC_API_SIGN
+	</select>
+
+	<select id="searchSignDataByCode" parameterType="String" resultType="dexcore.project.vo.ProjectApiVO">
+	<!-- ProjectApiDAO.searchSignDataByCode -->
+		SELECT
+			USER_ID as userId,
+			CODE as code,
+			MODULE_KEY as moduleKey,
+			REG_DATE as regDate,
+			ACT_DATE as actDate
+		FROM
+			DC_API_SIGN
+		WHERE
+		    CODE = #{code}
+	</select>
+
+	<update id="updateActDate" parameterType="String">
+	<!-- ProjectApiDAO.updateActDate -->
+		UPDATE
+			DC_API_SIGN
+		SET
+		    ACT_DATE = SYSTIMESTAMP
+		WHERE
+		    CODE = #{code}
+	</update>
+
+</mapper>

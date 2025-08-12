@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns:p="http://www.springframework.org/schema/p"
+        xmlns:context="http://www.springframework.org/schema/context"
+        xmlns:mvc="http://www.springframework.org/schema/mvc"
+        xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-4.0.xsd
+                http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-4.0.xsd
+                http://www.springframework.org/schema/mvc http://www.springframework.org/schema/mvc/spring-mvc-4.0.xsd">
+
+	<!-- @AuthenticationPrincipal SecurityUser _securityUser 값을 가져올 때 필요 -->
+	<mvc:annotation-driven>
+		<mvc:argument-resolvers>
+			<bean class="org.springframework.security.web.method.annotation.AuthenticationPrincipalArgumentResolver" />
+		</mvc:argument-resolvers>
+	</mvc:annotation-driven>
+		
+    <context:component-scan base-package="dexcore">
+        <context:include-filter type="annotation" expression="org.springframework.stereotype.Controller"/>
+        <context:exclude-filter type="annotation" expression="org.springframework.stereotype.Service"/>
+        <context:exclude-filter type="annotation" expression="org.springframework.stereotype.Repository"/>
+    </context:component-scan>
+
+    <bean class="org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter">
+        <property name="webBindingInitializer">
+            <bean class="dexcore.common.initializer.EgovBindingInitializer"/>
+        </property>
+<!--         
+	     <property name="messageConverters">
+		     <list>    
+			     <bean class="org.springframework.http.converter.json.MappingJackson2HttpMessageConverter">
+			         <property name="supportedMediaTypes">
+			             <list>
+			                 <value>text/html;charset=UTF-8</value>
+			                 <value>application/json;charset=UTF-8</value>
+			             </list>
+			         </property>
+			     </bean>            
+		     </list>
+	     </property> 
+ -->
+    </bean>
+    <bean class="org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping">
+        <property name="interceptors">
+            <list>
+                <ref bean="localeChangeInterceptor" />
+            </list>
+        </property>
+    </bean>
+    
+    <bean id="localeResolver" class="org.springframework.web.servlet.i18n.SessionLocaleResolver" />
+    <!-- 쿠키를 이용한 Locale 이용시 <bean id="localeResolver" class="org.springframework.web.servlet.i18n.CookieLocaleResolver"/> -->
+    <bean id="localeChangeInterceptor" class="org.springframework.web.servlet.i18n.LocaleChangeInterceptor">
+        <property name="paramName" value="language" />
+    </bean>
+
+    <bean class="org.springframework.web.servlet.view.BeanNameViewResolver" id="viewResolver" p:order="0"/>
+	<bean id="jsonView" class="org.springframework.web.servlet.view.json.MappingJackson2JsonView">
+		<property name="contentType" value="application/json;charset=UTF-8"> </property>
+	</bean>
+    
+    <bean id="tilesViewResolver" class="org.springframework.web.servlet.view.UrlBasedViewResolver" 
+		p:order="1" 
+		p:viewClass="org.springframework.web.servlet.view.tiles3.TilesView" />
+    
+	<bean id="tilesConfigurer" class="org.springframework.web.servlet.view.tiles3.TilesConfigurer" >
+	    <property name="definitions">
+			<value>/WEB-INF/config/tiles/*.xml</value>
+	    </property>
+	</bean>
+
+    <bean id="menuInterceptor" class="dexcore.common.config.interceptor.MenuInterceptor"/>
+    <bean id="ethicalAgreeInterceptor" class="dexcore.common.config.interceptor.EthicalAgreeInterceptor" />
+    <bean id="privacyAgreeInterceptor" class="dexcore.common.config.interceptor.PrivacyAgreeInterceptor" />
+
+	<mvc:interceptors>
+        <!-- 메뉴 인터셉터 (MenuInterceptor) -->
+	    <mvc:interceptor>
+	        <mvc:mapping path="/**/*" />
+			<ref bean="menuInterceptor"/>
+	    </mvc:interceptor>
+
+        <!-- 윤리경영 동의 여부 인터셉터 -->
+        <mvc:interceptor>
+            <mvc:mapping path="/**/*" />
+            <ref bean="ethicalAgreeInterceptor"/>
+        </mvc:interceptor>
+
+        <!-- 개인정보 동의 여부 인터셉터 -->
+        <mvc:interceptor>
+            <mvc:mapping path="/**/*" />
+            <ref bean="privacyAgreeInterceptor"/>
+        </mvc:interceptor>
+	</mvc:interceptors>
+
+</beans>

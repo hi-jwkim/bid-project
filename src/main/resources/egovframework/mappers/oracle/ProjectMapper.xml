@@ -1,0 +1,2333 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="ProjectDAO">
+
+	<sql id="proejctColumns">
+		JNO				as	jno				,
+		JOB_NO			as	jobNo			,
+		JOB_NAME		as	jobName			,
+		JOB_YEAR		as	jobYear			,
+		COMP_NAME		as	compName		,
+		ORDER_COMP_NAME	as	orderCompName	,
+		JOB_PM_NAME		as	jobPmName		,
+		JOB_SD			as	jobSd			,
+		JOB_ED			as	jobEd			,
+		JOB_STATE		as	jobState
+	</sql>
+
+	<sql id="proejctBidColumns">
+		PROJECT_NO				as	projectNo			,
+		JOB_NAME				as 	projectName			,
+		BID_NO					as	bidNo				,
+		BID_ORDER				as	bidOrder			,
+		ESTIMATE_ORDER			as	estimateOrder		,
+		BID_TITLE				as	bidTitle			,
+		BID_TYPE				as	bidType				,
+		BID_TBE_YN				as	bidTbeYn			,
+		BID_PRICE				as	bidPrice			,
+		BID_BEGIN				as	bidBegin			,
+		BID_END					as	bidEnd				,
+		BID_NOTE				as	bidNote				,
+		FILES					as	files				,
+		CREATE_UNO				as	createUno			,
+		CREATE_TEL				as	createTel			,
+		CREATE_EMAIL			as	createEmail			,
+		LE_UNO					as	leUno				,
+		LE_TEL					as	leTel				,
+		LE_EMAIL				as	leEmail				,
+		PROCUREMENT_NO			as	procurementNo		,
+		LOGIN_CODE				as	loginCode			,
+		BID_STATE				as	bidState			,
+		REGUSER					as	reguser				,
+		REGDATE					as	regdate				,
+		SHOW_CNO_MANAGER		as  showCnoManager
+	</sql>
+
+	<sql id="proejctBidPeriodColumns">
+		PROJECT_NO	as	projectNo	,
+		BID_NO		as	bidNo		,
+		PERIOD_SEQ	as	periodSeq	,
+		BID_BEGIN 	as	bidBegin	,
+		BID_END		as	bidEnd		,
+		REGDATE		as	regdate
+	</sql>
+
+	<sql id="proejctBidCnoColumns">
+		PROJECT_NO		as	projectNo		,
+		BID_NO			as	bidNo			,
+		CNO				as	cno				,
+		CNO_STATE		as	cnoState		,
+		GIVEUP_REASON	as	giveupReason	,
+		GIVEUP_REGDATE	as	giveupRegdate	,
+		REGDATE			as	regdate
+	</sql>
+
+
+	<sql id="proejctBidCnoEstimateColumns">
+		PROJECT_NO			as	projectNo		,
+		BID_NO				as	bidNo			,
+		BID_ORDER			as	bidOrder		,
+		ESTIMATE_ORDER		as	estimateOrder	,
+		CNO					as	cno				,
+		ESTIMATE_ID			as	estimateId		,
+		BID_MONEY			as	bidMoney		,
+		RESULT_ID			as	resultId		,
+		INAPPROPRIATE_YN	as	inappropriateYn	,
+		UPDUSER				as	upduser			,
+		UPDDATE				as	upddate			,
+		REGUSER				as	reguser			,
+		REGDATE				as	regdate			,
+		CNO_MANAGER_CODE	as cnoManagerCode
+	</sql>
+
+	<sql id="proejctContractColumns">
+		PROJECT_NO			as	projectNo		,
+		CONTRACT_NO			as	contractNo		,
+		CONTRACT_ORDER		as	contractOrder	,
+		FINAL_ORDER_YN		as	finalOrderYn	,
+		BID_NO				as	bidNo			,
+		TITLE				as	title			,
+		CNO					as	cno				,
+		CNO_MANAGER			as	cnoManager		,
+		DOWN_PAYMENT		as	downPayment		,
+		CONTRACT_DAY		as	contractDay		,
+		MONETARY_UNIT		as	monetaryUnit	,
+		PONO				as	pono			,
+		FILES				as	files			,
+		REVENUE_STAMP		as	revenueStamp	,
+		CONTRACT_STATE		as	contractState	,
+		INPUT_GUBUN			as	inputGubun		,
+		LOGINCODE			as	logincode		,
+		REGUSER				as	reguser			,
+		REGDATE				as	regdate
+	</sql>
+
+	<sql id="ebidManaAssiProjColumns">
+		UNO		as	uno	,
+		JNO		as	jno
+	</sql>
+
+	<select id="projectSearchLst" parameterType="dexcore.project.vo.ProjectSearchVO" resultType="dexcore.project.vo.ProjectSearchVO">
+		/*	ProjectDAO.projectSearchLst	*/
+		SELECT
+			*
+		FROM
+		(
+			SELECT
+				ROWNUM	as	rnum	,
+				A.*
+			FROM
+			(
+				SELECT
+					<include refid="proejctColumns" />
+				FROM
+					EBID_PROJECT A
+				WHERE
+					1 = 1
+
+					<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(jobSd)">
+						AND TO_CHAR(TO_DATE(A.JOB_SD), 'YYYY-MM-DD') <![CDATA[>=]]> TO_DATE(#{jobSd}, 'YYYY-MM-DD')
+					</if>
+		
+					<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(jobEd)">
+						AND TO_CHAR(TO_DATE(A.JOB_ED), 'YYYY-MM-DD') <![CDATA[<=]]> TO_DATE(#{jobEd}, 'YYYY-MM-DD')
+					</if>			
+
+					<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(schKeyValue)">
+						<choose>
+							<when test="schKeyWord == 'jobNo'">
+								AND UPPER(JOB_NO) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+							</when>
+							<when test="schKeyWord == 'jobName'">
+								AND UPPER(JOB_NAME) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+							</when>
+							<when test="schKeyWord == 'orderCompName'">
+								AND UPPER(ORDER_COMP_NAME) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+							</when>
+							<when test="schKeyWord == 'jobPmName'">
+								AND UPPER(JOB_PM_NAME) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+							</when>
+							<otherwise></otherwise>
+						</choose>
+					</if>
+				  	<if test='@org.apache.commons.lang3.StringUtils@defaultString(searchAdminProject).equals("Y")'>
+						<if test='@org.apache.commons.lang3.StringUtils@defaultString(myProjectFilter).equals("my")'>
+							AND
+				    			JNO IN(
+									SELECT
+										PROJECT_NO
+									FROM
+										DC_PROJECT_BID
+									WHERE
+										CREATE_UNO = #{uno} OR
+										LE_UNO = #{uno}
+							)
+						</if>
+					</if>
+					<if test='@org.apache.commons.lang3.StringUtils@defaultString(searchManagerProject).equals("Y")'>
+						AND (
+						    -- 프로젝트에 할당되어있거나
+							JNO IN(
+								SELECT
+									JNO
+								FROM
+									EBID_MANA_ASSI_PROJ
+								WHERE
+									UNO = #{uno}
+							)
+							<if test='@org.apache.commons.lang3.StringUtils@defaultString(type).equals("main")'>
+								-- 구매담당자 또는 기술담당자로 등록되어 있을 경우
+								OR JNO IN(
+									SELECT
+										PROJECT_NO
+									FROM
+										DC_PROJECT_BID
+									WHERE
+										CREATE_UNO = #{uno} OR
+										LE_UNO = #{uno}
+								)
+							</if>
+						)
+					</if>
+					<if test='@org.apache.commons.lang3.StringUtils@defaultString(searchCompanyProject).equals("Y")'>
+						AND JNO IN (
+						    SELECT
+						        DISTINCT (t1.PROJECT_NO)
+						    FROM
+						        DC_PROJECT_BID_CNO t1
+						    WHERE
+						        t1.CNO = #{cno}
+						)
+					</if>
+				ORDER BY
+					JNO DESC
+			) A
+		)
+		WHERE
+			RNUM BETWEEN #{firstIndex} AND #{lastIndex}
+	</select>
+
+
+	<select id="projectLst" parameterType="dexcore.project.vo.ProjectSearchVO" resultType="dexcore.project.vo.ProjectSearchVO">
+		/*	ProjectDAO.projectLst	*/
+		SELECT
+			<include refid="proejctColumns" />
+		FROM
+			EBID_PROJECT A
+		WHERE
+			1 = 1
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(jobName)">
+				AND JOB_NAME LIKE '%' || UPPER(#{jobName}) || '%'
+			</if>
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(schKeyValue)">
+				<choose>
+					<when test="schKeyWord == 'jobNo'">
+						AND UPPER(JOB_NO) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+					</when>
+					<when test="schKeyWord == 'jobName'">
+						AND UPPER(JOB_NAME) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+					</when>
+					<when test="schKeyWord == 'orderCompName'">
+						AND UPPER(ORDER_COMP_NAME) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+					</when>
+					<when test="schKeyWord == 'jobPmName'">
+						AND UPPER(JOB_PM_NAME) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+					</when>
+					<otherwise></otherwise>
+				</choose>
+			</if>
+		ORDER BY
+			JNO DESC
+	</select>
+
+	<select id="projectSel" parameterType="dexcore.project.vo.ProjectVO" resultType="dexcore.project.vo.ProjectVO">
+		/*	ProjectDAO.projectSel	*/
+		SELECT
+			<include refid="proejctColumns" />
+		FROM
+			EBID_PROJECT A
+		WHERE
+			JNO	= #{jno}
+	</select>
+
+	<select id="projectSearchCnt" parameterType="dexcore.project.vo.ProjectSearchVO" resultType="int">
+		/*	ProjectDAO.projectSearchCnt	*/
+		SELECT
+			COUNT(JNO)	as	totalCnt
+		FROM
+			EBID_PROJECT
+		WHERE
+			1 = 1
+
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(jobSd)">
+				AND TO_CHAR(TO_DATE(JOB_SD), 'YYYY-MM-DD') <![CDATA[>=]]> TO_DATE(#{jobSd}, 'YYYY-MM-DD')
+			</if>
+	
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(jobEd)">
+				AND TO_CHAR(TO_DATE(JOB_ED), 'YYYY-MM-DD') <![CDATA[<=]]> TO_DATE(#{jobEd}, 'YYYY-MM-DD')
+			</if>			
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(schKeyValue)">
+				<choose>
+					<when test="schKeyWord == 'jobNo'">
+						AND UPPER(JOB_NO) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+					</when>
+					<when test="schKeyWord == 'jobName'">
+						AND UPPER(JOB_NAME) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+					</when>
+					<when test="schKeyWord == 'orderCompName'">
+						AND UPPER(ORDER_COMP_NAME) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+					</when>
+					<when test="schKeyWord == 'jobPmName'">
+						AND UPPER(JOB_PM_NAME) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+					</when>
+					<otherwise></otherwise>
+				</choose>
+			</if>
+			<if test='@org.apache.commons.lang3.StringUtils@defaultString(searchAdminProject).equals("Y")'>
+				<if test='@org.apache.commons.lang3.StringUtils@defaultString(myProjectFilter).equals("my")'>
+					AND
+						JNO IN(
+							SELECT
+								PROJECT_NO
+							FROM
+								DC_PROJECT_BID
+							WHERE
+								CREATE_UNO = #{uno} OR
+								LE_UNO = #{uno}
+						)
+				</if>
+			</if>
+			<if test='@org.apache.commons.lang3.StringUtils@defaultString(searchManagerProject).equals("Y")'>
+				AND (
+					-- 프로젝트에 할당되어있거나
+					JNO IN(
+						SELECT
+							JNO
+						FROM
+							EBID_MANA_ASSI_PROJ
+						WHERE
+							UNO = #{uno}
+					)
+					<if test='@org.apache.commons.lang3.StringUtils@defaultString(type).equals("main")'>
+						-- 구매담당자 또는 기술담당자로 등록되어 있을 경우
+						OR JNO IN(
+							SELECT
+								PROJECT_NO
+							FROM
+								DC_PROJECT_BID
+							WHERE
+								CREATE_UNO = #{uno} OR
+								LE_UNO = #{uno}
+						)
+					</if>
+				)
+			</if>
+			<if test='@org.apache.commons.lang3.StringUtils@defaultString(searchCompanyProject).equals("Y")'>
+				AND JNO IN (
+					SELECT
+						DISTINCT (t1.PROJECT_NO)
+					FROM
+						DC_PROJECT_BID_CNO t1
+					WHERE
+						t1.CNO = #{cno}
+				)
+			</if>
+
+	</select>
+
+
+
+	<select id="projectBidSearchLst" parameterType="dexcore.project.vo.ProjectBidSearchVO" resultType="dexcore.project.vo.ProjectBidSearchVO">
+		/*	ProjectDAO.projectBidSearchLst	*/
+		SELECT
+			A.*,
+			(
+				SELECT COUNT(CNO)
+                      FROM    DC_PROJECT_BID_CNO
+                      WHERE   PROJECT_NO = A.PROJECT_NO
+                      AND     BID_NO     = A.BID_NO
+                      AND     CNO = #{cno}
+                      AND     GIVEUP_REGDATE IS NOT NULL					
+			) giveupCount,
+			(
+				SELECT 
+					COUNT(CNO) 
+				FROM 
+					DC_PROJECT_BID_CNO_ESTIMATE 
+				WHERE 
+					PROJECT_NO	= A.PROJECT_NO AND 
+					BID_NO		= A.BID_NO AND 
+					BID_ORDER	= A.BID_ORDER AND 
+					DECODE(ESTIMATE_ORDER, NULL, 'N', ESTIMATE_ORDER) = DECODE(A.ESTIMATE_ORDER, NULL, 'N', ESTIMATE_ORDER) AND 
+					CNO = #{cno}
+			) participationCount, 
+			CASE
+				WHEN A.BID_ORDER = 0 AND ESTIMATE_ORDER IS NULL THEN (
+					SELECT 
+						COUNT(ESTIMATE_ID)
+					FROM	
+						DC_PROJECT_BID_CNO_ESTIMATE
+					WHERE   
+						PROJECT_NO = A.PROJECT_NO	AND     
+						BID_NO     = A.BID_NO		AND
+						(
+							BID_ORDER, DECODE(ESTIMATE_ORDER,NULL,0,ESTIMATE_ORDER)
+						)
+	                 	=
+	                 	( 
+	                 		SELECT 
+	                 			0,
+								MAX(DECODE(ESTIMATE_ORDER,NULL, 0, ESTIMATE_ORDER))
+							FROM    
+								DC_PROJECT_BID
+	                 		WHERE   
+	                 			PROJECT_NO = A.PROJECT_NO AND     
+	                 			BID_NO     = A.BID_NO
+						)
+					) 
+				WHEN A.BID_ORDER > 0 AND A.BID_STATE IN('RE','ET','LE','LB') THEN (
+					CASE
+						WHEN A.RESULT_COUNT > 0 AND A.BID_STATE IN('RE','ET') THEN (
+							SELECT 
+								COUNT(ESTIMATE_ID)
+							FROM    
+								DC_PROJECT_BID_CNO_ESTIMATE
+							WHERE   
+								PROJECT_NO = A.PROJECT_NO	AND     
+								BID_NO     = A.BID_NO		AND
+								(
+									BID_ORDER, DECODE(ESTIMATE_ORDER,NULL,0,ESTIMATE_ORDER)
+								)
+								=
+								( 
+									SELECT 
+										MAX(BID_ORDER),
+										0
+									FROM    
+										DC_PROJECT_BID
+									WHERE   
+										PROJECT_NO = A.PROJECT_NO AND     
+										BID_NO     = A.BID_NO
+								)						
+							)
+						ELSE (
+							SELECT 
+								COUNT(ESTIMATE_ID)
+							FROM    
+								DC_PROJECT_BID_CNO_ESTIMATE
+							WHERE   
+								PROJECT_NO = A.PROJECT_NO	AND     
+								BID_NO     = A.BID_NO		AND
+								(
+									BID_ORDER, DECODE(ESTIMATE_ORDER,NULL,0,ESTIMATE_ORDER)
+								)
+								=
+								( 
+									SELECT 
+										MAX(BID_ORDER)-1,
+			                           	0
+									FROM    
+										DC_PROJECT_BID
+									WHERE   
+										PROJECT_NO = A.PROJECT_NO AND     
+										BID_NO     = A.BID_NO
+								)						
+							)
+					END 
+					)
+	       		ELSE (
+	        		SELECT 
+	        			COUNT(ESTIMATE_ID)
+					FROM    
+						DC_PROJECT_BID_CNO_ESTIMATE
+					WHERE   
+						PROJECT_NO = A.PROJECT_NO	AND     
+						BID_NO     = A.BID_NO 		AND
+						(
+							BID_ORDER, DECODE(ESTIMATE_ORDER,NULL,0,ESTIMATE_ORDER)
+						)
+						=
+						( 
+							SELECT 
+								MAX(BID_ORDER),
+								MAX(DECODE(ESTIMATE_ORDER,NULL,0,ESTIMATE_ORDER))
+							FROM    
+								DC_PROJECT_BID
+							WHERE   PROJECT_NO = A.PROJECT_NO AND     
+							BID_NO     = A.BID_NO
+						)
+	                        	
+				) 
+			END estimateCount,
+			(
+				SELECT 
+					COUNT(PROJECT_NO) 
+				FROM 
+					DC_PROJECT_BID_CNO 
+				WHERE 
+					PROJECT_NO			= A.PROJECT_NO AND 
+					BID_NO				= A.BID_NO AND 
+					NVL(CNO_STATE,'-') != 'O'
+			) cnoCount
+			<if test='@org.apache.commons.lang3.StringUtils@defaultString(searchBidStateType).equals("complete")'>
+				,(
+					SELECT 
+						(SELECT COMPANY_KOR FROM DC_USER_COMPANY WHERE CNO = K.CNO) || '@_@' ||	BID_MONEY   
+					FROM 
+						DC_PROJECT_BID_CNO_ESTIMATE K
+					WHERE 
+						PROJECT_NO	= A.PROJECT_NO AND 
+						BID_NO		= A.BID_NO AND 
+						CNO_STATE	= 'SB'
+				) sbCompany
+				,(
+					SELECT 
+						DECODE(CNO_STATE,NULL,'-',CNO_STATE) || '@_@' || BID_MONEY 
+					FROM 
+						DC_PROJECT_BID_CNO_ESTIMATE K
+					WHERE 
+						PROJECT_NO	= A.PROJECT_NO	AND 
+						BID_NO		= A.BID_NO		AND 
+						CNO			= #{cno}		AND 
+						(BID_ORDER, DECODE(ESTIMATE_ORDER,NULL,0,ESTIMATE_ORDER)) = (
+							SELECT 
+								MAX(BID_ORDER) BID_ORDER, 
+								DECODE(MAX(ESTIMATE_ORDER),NULL,0, MAX(ESTIMATE_ORDER)) ESTIMATE_ORDER 
+							FROM 
+								DC_PROJECT_BID_CNO_ESTIMATE 
+							WHERE   
+								PROJECT_NO	= A.PROJECT_NO AND 
+								BID_NO		= A.BID_NO  AND 
+								CNO			= #{cno}
+					)                        
+				) myCompany
+			</if>					
+		FROM
+		(
+			SELECT
+				ROWNUM	as	rnum	,
+				A.*
+			FROM
+			(
+				SELECT
+					A.JNO				,
+					A.JOB_NO			,
+					A.JOB_NAME			,
+					A.JOB_YEAR			,
+					A.COMP_NAME			,
+					A.ORDER_COMP_NAME	,
+					A.JOB_PM_NAME		,
+					A.JOB_SD			,
+					A.JOB_ED			,
+					A.JOB_STATE			,
+					B.PROJECT_NO		,
+					B.BID_NO			,
+					B.BID_ORDER			,
+					B.ESTIMATE_ORDER	,
+					B.BID_TYPE			,
+					B.BID_TITLE			,
+					B.BID_PRICE			,
+					B.BID_BEGIN			,
+					B.BID_END			,
+<!-- 					B.BID_NOTE			as	bidNote				, -->
+					B.FILES				,
+					B.CREATE_UNO		,
+					B.CREATE_TEL		,
+					B.CREATE_EMAIL		,
+					B.LE_UNO			,
+					B.LE_TEL			,
+					B.LE_EMAIL			,
+					B.PROCUREMENT_NO	,
+					B.LOGIN_CODE		,
+					B.BID_STATE			,
+					B.REGDATE			,
+					B.SHOW_CNO_MANAGER  ,
+					(
+						SELECT COUNT(RESULT_ID) 
+						FROM    DC_PROJECT_BID_CNO_ESTIMATE
+						WHERE   PROJECT_NO = B.PROJECT_NO
+						AND     BID_NO     = B.BID_NO
+						AND     BID_ORDER  = B.BID_ORDER
+						AND		ESTIMATE_ORDER IS NULL
+					) RESULT_COUNT
+					<!-- 
+					(SELECT COUNT(ESTIMATE_ID) FROM DC_PROJECT_BID_CNO_ESTIMATE WHERE PROJECT_NO = B.PROJECT_NO AND BID_NO = B.BID_NO AND 
+						(BID_ORDER, DECODE(ESTIMATE_ORDER,NULL,0,ESTIMATE_ORDER)) = (
+							SELECT MAX(BID_ORDER), MAX(DECODE(ESTIMATE_ORDER,NULL,0,ESTIMATE_ORDER))
+							FROM   DC_PROJECT_BID A
+							WHERE  PROJECT_NO = B.PROJECT_NO
+							AND    BID_NO     = B.BID_NO
+						)                        
+					) estimateCount,
+ 					-->
+				FROM 
+					EBID_PROJECT A		,
+					DC_PROJECT_BID B
+				WHERE
+					A.JNO = B.PROJECT_NO
+					<if test="settingJno != null">
+						AND A.JNO = #{settingJno} 
+					</if>
+					<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(searchBidState)">
+						AND B.BID_STATE = #{searchBidState}
+					</if>
+					<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(bidType)">
+						AND B.BID_TYPE = #{bidType}
+					</if>
+					<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(schKeyValue)">
+						<choose>
+							<when test="schKeyWord == 'bidTitle'">
+								AND UPPER(B.BID_TITLE) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+							</when>
+							<when test="schKeyWord == 'jobName'">
+								AND UPPER(A.JOB_NAME) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+							</when>
+							<when test="schKeyWord == 'jobNo'">
+								AND UPPER(A.JOB_NO) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+							</when>
+							<when test="schKeyWord == 'orderCompName'">
+								AND UPPER(ORDER_COMP_NAME) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+							</when>
+						</choose>
+					</if>
+					
+					<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(searchStartDate)">
+						AND TO_CHAR(TO_DATE(BID_BEGIN), 'YYYY-MM-DD') <![CDATA[>=]]> TO_DATE(#{searchStartDate}, 'YYYY-MM-DD')
+					</if>
+		
+					<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(searchEndDate)">
+						AND TO_CHAR(TO_DATE(BID_END), 'YYYY-MM-DD') <![CDATA[<=]]> TO_DATE(#{searchEndDate}, 'YYYY-MM-DD')
+					</if>
+					
+					<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(searchBidStateType)">
+						<if test='@org.apache.commons.lang3.StringUtils@defaultString(searchBidStateType).equals("public")'>
+							AND BID_STATE IN('BI','FT','FE','FB','RE','ET','LB','LE')
+						</if>
+						<if test='@org.apache.commons.lang3.StringUtils@defaultString(searchBidStateType).equals("ongoing")'>
+							AND BID_STATE IN('BI','FT','FE','FB','RE','ET','LB','LE')
+<!--							<if test="searchAuthCheck">-->
+<!--								AND (-->
+<!--									B.REGUSER		= #{uno}	OR-->
+<!--									B.LE_UNO		= #{uno}	OR -->
+<!--									B.CREATE_UNO	= #{uno}-->
+<!--								)-->
+<!--							</if>-->
+							<if test="!searchAuthCheck">
+								<choose>
+									<when test="searchManagerCheck">
+										AND (
+											JNO IN(
+												SELECT
+													JNO
+												FROM
+													EBID_MANA_ASSI_PROJ
+												WHERE
+													UNO		=	${uno}
+											)
+											OR B.LE_UNO = #{leUno}
+											OR B.CREATE_UNO = #{createUno}
+										)
+									</when>
+									<when test="searchCompanyCheck">
+									AND 
+									(
+										(B.PROJECT_NO , B.BID_NO) IN (
+											SELECT 
+												PROJECT_NO, BID_NO
+											FROM 
+												DC_PROJECT_BID_CNO
+											WHERE
+												CNO = #{cno}
+										)
+										OR
+										(B.PROJECT_NO , B.BID_NO) IN (
+											SELECT 
+												PROJECT_NO, BID_NO
+											FROM 
+												DC_PROJECT_BID_CNO_ESTIMATE
+											WHERE
+												CNO = #{cno}
+										)
+									)
+									</when>
+									<otherwise>
+										AND (
+											B.LE_UNO = #{leUno}				OR 
+											B.CREATE_UNO = #{createUno}
+										)
+									</otherwise>
+								</choose>				
+							</if>
+						</if>
+						<if test='@org.apache.commons.lang3.StringUtils@defaultString(searchBidStateType).equals("complete")'>
+							AND BID_STATE IN('SB','RT')
+							<if test="!searchAuthCheck">
+								<choose>
+									<when test="searchManagerCheck">
+										AND (
+											JNO IN(
+												SELECT
+													JNO
+												FROM
+													EBID_MANA_ASSI_PROJ
+												WHERE
+													UNO		=	${uno}
+											)
+											OR B.LE_UNO = #{leUno}
+											OR B.CREATE_UNO = #{createUno}
+										)
+									</when>
+									<when test="searchCompanyCheck">
+									AND 
+									(
+										(B.PROJECT_NO , B.BID_NO) IN (
+											SELECT 
+												PROJECT_NO, BID_NO
+											FROM 
+												DC_PROJECT_BID_CNO
+											WHERE
+												CNO = #{cno}
+										)
+										OR
+										(B.PROJECT_NO , B.BID_NO) IN (
+											SELECT 
+												PROJECT_NO, BID_NO
+											FROM 
+												DC_PROJECT_BID_CNO_ESTIMATE
+											WHERE
+												CNO = #{cno}
+										)
+									)
+									</when>
+									<otherwise>
+									</otherwise>
+								</choose>				
+							</if>
+						</if>
+					</if>
+				ORDER BY
+					B.REGDATE DESC
+			) A
+		) A
+		WHERE
+			RNUM BETWEEN #{firstIndex} AND #{lastIndex}
+	</select>
+
+	<select id="projectBidSchedulingLst" parameterType="dexcore.project.vo.ProjectBidVO" resultType="dexcore.project.vo.ProjectBidVO">
+		SELECT
+			PROJECT_NO				as	projectNo			,
+			BID_NO					as	bidNo				,
+			BID_ORDER				as	bidOrder			,
+			ESTIMATE_ORDER			as	estimateOrder		,
+			BID_TITLE				as	bidTitle			,
+			BID_TYPE				as	bidType				,
+			BID_TBE_YN				as	bidTbeYn			,
+			BID_PRICE				as	bidPrice			,
+			BID_BEGIN				as	bidBegin			,
+			BID_END					as	bidEnd				,
+			BID_NOTE				as	bidNote				,
+			FILES					as	files				,
+			CREATE_UNO				as	createUno			,
+			CREATE_TEL				as	createTel			,
+			CREATE_EMAIL			as	createEmail			,
+			LE_UNO					as	leUno				,
+			LE_TEL					as	leTel				,
+			LE_EMAIL				as	leEmail				,
+			PROCUREMENT_NO			as	procurementNo		,
+			LOGIN_CODE				as	loginCode			,
+			BID_STATE				as	bidState			,
+			REGUSER					as	reguser				,
+			REGDATE					as	regdate				,
+			SHOW_CNO_MANAGER		as  showCnoManager
+		FROM 
+			DC_PROJECT_BID 
+		WHERE 
+			TO_CHAR(SYSTIMESTAMP,'YYYY-MM-DD') <![CDATA[>]]> BID_END AND 
+			BID_STATE IN('BI','RE','FE') 
+	</select>
+
+	<select id="projectBidBeginLst" parameterType="String" resultType="dexcore.project.vo.ProjectBidVO">
+		/* ProjectDAO.projectBidBeginLst */
+		SELECT
+			*
+		FROM
+			DC_PROJECT_BID t1
+		WHERE
+			1 = 1
+			<choose>
+				<when test="@org.apache.commons.lang3.StringUtils@isEmpty(bidBegin)">
+					AND t1.BID_BEGIN = #{bidBegin}
+				</when>
+				<otherwise>
+					AND t1.BID_BEGIN = (SELECT TO_CHAR(SYSDATE, 'yyyy-MM-dd') FROM DUAL)
+				</otherwise>
+			</choose>
+	</select>
+
+	<select id="projectBidEndLst" parameterType="String" resultType="dexcore.project.vo.ProjectBidVO">
+		/* ProjectDAO.projectBidEndLst */
+		SELECT
+			*
+		FROM
+			DC_PROJECT_BID t1
+		WHERE
+			1 = 1
+			<choose>
+				<when test="@org.apache.commons.lang3.StringUtils@isNotEmpty(bidEnd)">
+					AND t1.BID_END = #{bidEnd}
+				</when>
+				<otherwise>
+					AND t1.BID_END = (SELECT TO_CHAR(SYSDATE, 'yyyy-MM-dd') FROM DUAL)
+				</otherwise>
+			</choose>
+	</select>
+
+	<select id="projectBidSel" parameterType="dexcore.project.vo.ProjectBidVO" resultType="dexcore.project.vo.ProjectBidVO">
+		/*	ProjectDAO.ProjectBidSel	*/
+		SELECT
+			<include refid="proejctBidColumns" />,
+		  	(       
+				SELECT
+					COUNT(PROJECT_NO)
+				FROM 
+					DC_PROJECT_BID_CNO_ESTIMATE
+				WHERE
+					PROJECT_NO	= A.PROJECT_NO	AND
+					BID_NO		= A.BID_NO
+			)	as	totalCnt				,
+		  	(       
+				SELECT
+					COUNT(PROJECT_NO)
+				FROM 
+					DC_PROJECT_BID_CNO
+				WHERE
+					PROJECT_NO	= A.PROJECT_NO	AND
+					BID_NO		= A.BID_NO AND
+					CNO_STATE	= 'O'
+			)	as	totalOutCnt				,
+	  		CASE
+				WHEN TO_CHAR(SYSTIMESTAMP,'YYYY-MM-DD') BETWEEN BID_BEGIN AND BID_END THEN 'Y'
+				WHEN TO_CHAR(SYSTIMESTAMP,'YYYY-MM-DD') <![CDATA[<]]>  BID_BEGIN THEN 'P'
+				WHEN TO_CHAR(SYSTIMESTAMP,'YYYY-MM-DD') <![CDATA[>]]>  BID_END THEN 'E'
+				ELSE 'X'
+			END	as bidIsWithinRange
+		FROM
+			DC_PROJECT_BID A
+			LEFT JOIN EBID_PROJECT B ON A.PROJECT_NO = B.JNO
+		WHERE
+			PROJECT_NO	= #{projectNo} AND
+			BID_NO		= #{bidNo}
+	</select>
+
+	<select id="projectBidSearchCnt" parameterType="dexcore.project.vo.ProjectBidSearchVO" resultType="int">
+		/*	ProjectDAO.projectBidSearchCnt	*/
+		SELECT
+			COUNT(JNO)	as	totalCnt
+		FROM 
+			EBID_PROJECT A		,
+			DC_PROJECT_BID B
+		WHERE
+			A.JNO = B.PROJECT_NO
+			<if test="settingJno != null">
+				AND A.JNO = #{settingJno} 
+			</if>
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(searchBidState)">
+				AND B.BID_STATE = #{searchBidState}
+			</if>
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(bidType)">
+				AND B.BID_TYPE = #{bidType}
+			</if>
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(schKeyValue)">
+				<choose>
+					<when test="schKeyWord == 'bidTitle'">
+						AND UPPER(B.BID_TITLE) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+					</when>
+					<when test="schKeyWord == 'jobName'">
+						AND UPPER(A.JOB_NAME) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+					</when>
+					<when test="schKeyWord == 'jobNo'">
+						AND UPPER(A.JOB_NO) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+					</when>
+					<when test="schKeyWord == 'orderCompName'">
+						AND UPPER(ORDER_COMP_NAME) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+					</when>
+				</choose>
+			</if>
+
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(searchStartDate)">
+				AND TO_CHAR(TO_DATE(BID_BEGIN), 'YYYY-MM-DD') <![CDATA[>=]]> TO_DATE(#{searchStartDate}, 'YYYY-MM-DD')
+			</if>
+
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(searchEndDate)">
+				AND TO_CHAR(TO_DATE(BID_END), 'YYYY-MM-DD') <![CDATA[<=]]> TO_DATE(#{searchEndDate}, 'YYYY-MM-DD')
+			</if>
+
+
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(searchBidStateType)">
+				<if test='@org.apache.commons.lang3.StringUtils@defaultString(searchBidStateType).equals("public")'>
+					AND BID_STATE IN('BI','FT','FE','FB','RE','ET','LB','LE')
+				</if>
+				<if test='@org.apache.commons.lang3.StringUtils@defaultString(searchBidStateType).equals("ongoing")'>
+					AND BID_STATE IN('BI','FT','FE','FB','RE','ET','LB','LE')
+<!--					<if test="searchAuthCheck">-->
+<!--						AND (-->
+<!--							B.REGUSER		= #{uno}	OR-->
+<!--							B.LE_UNO		= #{uno}	OR -->
+<!--							B.CREATE_UNO	= #{uno}-->
+<!--						)-->
+<!--					</if>-->
+					<if test="!searchAuthCheck">
+						<choose>
+							<when test="searchManagerCheck">
+								AND (
+									JNO IN(
+										SELECT
+											JNO
+										FROM
+											EBID_MANA_ASSI_PROJ
+										WHERE
+											UNO		=	${uno}
+									)
+									OR B.LE_UNO = #{leUno}
+									OR B.CREATE_UNO = #{createUno}
+								)
+							</when>
+							<when test="searchCompanyCheck">
+							AND 
+							(
+								(B.PROJECT_NO , B.BID_NO) IN (
+									SELECT 
+										PROJECT_NO, BID_NO
+									FROM 
+										DC_PROJECT_BID_CNO
+									WHERE
+										CNO = #{cno}
+								)
+								OR
+								(B.PROJECT_NO , B.BID_NO) IN (
+									SELECT 
+										PROJECT_NO, BID_NO
+									FROM 
+										DC_PROJECT_BID_CNO_ESTIMATE
+									WHERE
+										CNO = #{cno}
+								)
+							)
+							</when>
+							<otherwise>
+								AND (
+									B.LE_UNO = #{leUno}				OR 
+									B.CREATE_UNO = #{createUno}
+								)
+							</otherwise>
+						</choose>				
+					</if>
+
+				</if>
+				<if test='@org.apache.commons.lang3.StringUtils@defaultString(searchBidStateType).equals("complete")'>
+					AND BID_STATE IN('SB','RT')
+					<if test="!searchAuthCheck">
+						<choose>
+							<when test="searchManagerCheck">
+								AND (
+									JNO IN(
+										SELECT
+											JNO
+										FROM
+											EBID_MANA_ASSI_PROJ
+										WHERE
+											UNO		=	${uno}
+									)
+									OR B.LE_UNO = #{leUno}
+									OR B.CREATE_UNO = #{createUno}
+								)
+							</when>
+							<when test="searchCompanyCheck">
+							AND 
+							(
+								(B.PROJECT_NO , B.BID_NO) IN (
+									SELECT 
+										PROJECT_NO, BID_NO
+									FROM 
+										DC_PROJECT_BID_CNO
+									WHERE
+										CNO = #{cno}
+								)
+								OR
+								(B.PROJECT_NO , B.BID_NO) IN (
+									SELECT 
+										PROJECT_NO, BID_NO
+									FROM 
+										DC_PROJECT_BID_CNO_ESTIMATE
+									WHERE
+										CNO = #{cno}
+								)
+							)
+							</when>
+							<otherwise>
+							</otherwise>
+						</choose>				
+					</if>
+				</if>
+			</if>
+	</select>
+
+	<select id="projectBidNo" resultType="int">
+		SELECT 
+			SEQ_PROJECT_BID_NO.NEXTVAL 
+		FROM 
+			DUAL
+	</select>
+
+	<insert id="projectBidIns" parameterType="dexcore.project.vo.ProjectBidVO">
+		/*	ProjectDAO.projectBidIns	*/
+		INSERT INTO
+			DC_PROJECT_BID(PROJECT_NO, BID_NO, BID_ORDER, BID_TITLE, BID_TYPE, BID_TBE_YN, BID_PRICE, BID_BEGIN, BID_END, BID_NOTE, FILES, CREATE_UNO, CREATE_TEL, CREATE_EMAIL, LE_UNO, LE_TEL, LE_EMAIL, PROCUREMENT_NO, LOGIN_CODE, BID_STATE, UPDUSER, UPDDATE, REGUSER, REGDATE, SHOW_CNO_MANAGER)
+		VALUES(
+			#{projectNo}			,
+			#{bidNo}				,
+			#{bidOrder}				,
+			#{bidTitle}				,
+			#{bidType}				,
+			#{bidTbeYn}				,
+			#{bidPrice}				,
+			#{bidBegin}				,
+			#{bidEnd}				,
+			#{bidNote}				,
+			#{files}				,
+			#{createUno}			,
+			#{createTel}			,
+			#{createEmail}			,
+			#{leUno}				,
+			#{leTel}				,
+			#{leEmail}				,
+			#{procurementNo}		,
+			#{loginCode}			,
+			#{bidState}				,
+			#{upduser}				,
+			SYSTIMESTAMP			,
+			#{reguser}				,
+			SYSTIMESTAMP			,
+		    #{showCnoManager}
+		)
+	</insert>
+
+	<update id="projectBidUpd" parameterType="dexcore.project.vo.ProjectBidVO">
+		/*	ProjectDAO.projectBidUpd	*/
+		UPDATE
+			DC_PROJECT_BID
+		SET		
+			BID_TITLE		= #{bidTitle}		, 
+			BID_PRICE		= #{bidPrice}		, 
+			BID_BEGIN		= #{bidBegin}		, 
+			BID_END			= #{bidEnd}			, 
+			BID_NOTE		= #{bidNote}		, 
+			CREATE_UNO		= #{createUno}		, 
+			CREATE_TEL		= #{createTel}		, 
+			CREATE_EMAIL	= #{createEmail}	, 
+			LE_UNO			= #{leUno}			, 
+			LE_TEL			= #{leTel}			, 
+			LE_EMAIL		= #{leEmail}		,
+			UPDUSER			= #{upduser}		,
+			UPDDATE			= SYSTIMESTAMP		,
+			SHOW_CNO_MANAGER= #{showCnoManager}
+		WHERE
+			PROJECT_NO	= #{projectNo} AND
+			BID_NO		= #{bidNo}
+	</update>
+
+	<update id="projectBidSummaryUpd" parameterType="dexcore.project.vo.ProjectBidVO">
+		/*	ProjectDAO.projectBidSummaryUpd	*/
+		UPDATE
+			DC_PROJECT_BID
+		SET		
+			BID_PRICE		= #{bidPrice}		,
+			<if test="bidEnd != null">
+				BID_END			= #{bidEnd}			,
+			</if>
+			CREATE_UNO		= #{createUno}		,
+			CREATE_TEL		= #{createTel}		, 
+			CREATE_EMAIL	= #{createEmail}	, 
+			LE_UNO			= #{leUno}			, 
+			LE_TEL			= #{leTel}			, 
+			LE_EMAIL		= #{leEmail}		,		 
+			UPDUSER			= #{upduser}		,
+			UPDDATE			= SYSTIMESTAMP		,
+			SHOW_CNO_MANAGER= #{showCnoManager}
+		WHERE
+			PROJECT_NO	= #{projectNo} AND
+			BID_NO		= #{bidNo}
+	</update>
+
+	<update id="projectBidStateUpd" parameterType="dexcore.project.vo.ProjectBidVO">
+		/*	ProjectDAO.projectBidStateUpd	*/
+		UPDATE
+			DC_PROJECT_BID
+		SET
+			BID_STATE		= #{bidState}		,
+			UPDUSER			= #{upduser}		,
+			UPDDATE			= SYSTIMESTAMP
+		WHERE
+			PROJECT_NO		= #{projectNo}	AND
+			BID_NO			= #{bidNo}
+	</update>
+
+	<update id="projectBidStateOrderUpd" parameterType="dexcore.project.vo.ProjectBidVO">
+		/*	ProjectDAO.projectBidStateOrderUpd	*/
+		UPDATE
+			DC_PROJECT_BID
+		SET
+			BID_STATE		= #{bidState}	,
+			BID_ORDER		= #{bidOrder}	,
+			UPDUSER			= #{upduser}	,
+			UPDDATE			= SYSTIMESTAMP
+		WHERE
+			PROJECT_NO		= #{projectNo}	AND
+			BID_NO			= #{bidNo}
+	</update>
+
+	<update id="projectBidOrderUpd" parameterType="dexcore.project.vo.ProjectBidVO">
+		/*	ProjectDAO.projectBidOrderUpd	*/
+		UPDATE
+			DC_PROJECT_BID
+		SET
+			BID_BEGIN		= TO_CHAR(SYSTIMESTAMP, 'YYYY-MM-DD')	,
+			BID_END			= #{bidEnd}								,
+			BID_STATE		= #{bidState}							,
+			UPDUSER			= #{upduser}							,
+			UPDDATE			= SYSTIMESTAMP
+		WHERE
+			PROJECT_NO		= #{projectNo}	AND
+			BID_NO			= #{bidNo}
+	</update>
+
+	<update id="projectBidEstimateCloseOrderUpd" parameterType="dexcore.project.vo.ProjectBidVO">
+		/*	ProjectDAO.projectBidEstimateCloseOrderUpd	*/
+		UPDATE
+			DC_PROJECT_BID
+		SET
+			BID_ORDER		= #{bidOrder}
+		WHERE
+			PROJECT_NO		= #{projectNo}	AND
+			BID_NO			= #{bidNo}
+	</update>
+
+	<update id="projectBidEstimateOrderUpd" parameterType="dexcore.project.vo.ProjectBidVO">
+		/*	ProjectDAO.projectBidEstimateOrderUpd	*/
+		UPDATE
+			DC_PROJECT_BID
+		SET
+			BID_STATE		= #{bidState}							,
+			ESTIMATE_ORDER	= #{estimateOrder}						,
+			BID_BEGIN		= TO_CHAR(SYSTIMESTAMP, 'YYYY-MM-DD')	,
+			BID_END			= #{bidEnd}								,
+			UPDUSER			= #{upduser}							,
+			UPDDATE			= SYSTIMESTAMP
+		WHERE
+			PROJECT_NO		= #{projectNo}	AND
+			BID_NO			= #{bidNo}
+	</update>
+
+	<update id="projectBidOrderStateUpd" parameterType="dexcore.project.vo.ProjectBidVO">
+		/*	ProjectDAO.projectBidOrderStateUpd	*/
+		UPDATE
+			DC_PROJECT_BID
+		SET
+			BID_STATE		= #{bidState}
+		WHERE
+			PROJECT_NO		= #{projectNo}		AND
+			BID_NO			= #{bidNo}			AND
+			BID_ORDER		= #{bidOrder}		AND
+			ESTIMATE_ORDER	IS NULL
+	</update>
+
+	<insert id="projectBidPeriodIns" parameterType="dexcore.project.vo.ProjectBidPeriodVO">
+		/*	ProjectDAO.projectBidPeriodIns	*/
+		INSERT INTO
+			DC_PROJECT_BID_PERIOD(PROJECT_NO, BID_NO, PERIOD_SEQ, BID_BEGIN, BID_END, REGDATE)
+		VALUES(
+			#{projectNo}					, 
+			#{bidNo}						, 
+			SEQ_PROJECT_BID_PERIOD.NEXTVAL	, 
+			#{bidBegin}						, 
+			#{bidEnd}						, 
+			SYSTIMESTAMP
+		)
+	</insert>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	<select id="projectBidInitCnoLst" parameterType="dexcore.project.vo.ProjectBidCnoMailVO" resultType="dexcore.project.vo.ProjectBidCnoMailVO">
+		/* 견적 참여업체 리스트 */
+		/*	ProjectDAO.projectBidInitCnoLst	*/
+		SELECT
+			A.PROJECT_NO		as	projectNo		,
+			A.BID_NO			as	bidNo			,
+			A.CNO				as	cno				,
+			A.CNO_STATE			as	cnoState		,
+			A.GIVEUP_REASON		as	giveupReason	,
+			A.GIVEUP_REGDATE	as	giveupRegdate	,
+			NVL2(D.BID_MONEY, 'O', 'X') AS submitted,
+			A.REGDATE			as	regdate			,
+			C.USER_ID			as	userId			,
+			B.USER_KEY			as	userKey			,
+			B.COMPANY_KOR		as	companyKor		,
+			B.CEO				as	ceo				,
+			B.EMAIL 			as 	email			,
+			D.BID_ORDER 		AS	bidOrder 		,
+			D.ESTIMATE_ORDER 	AS estimateOrder
+		FROM
+			DC_PROJECT_BID_CNO A 			,
+			DC_USER_COMPANY B				,
+			DC_USER C						,
+			DC_PROJECT_BID_CNO_ESTIMATE D
+		WHERE
+		    A.PROJECT_NO		= #{projectNo}
+		  AND A.BID_NO			= #{bidNo}
+		  AND B.CNO 			IS NOT NULL
+		  AND A.CNO				= B.CNO
+		  AND B.USER_KEY		= C.USER_KEY
+		  AND A.BID_NO 			= D.BID_NO (+)
+		  AND A.CNO 			= D.CNO (+)
+		ORDER BY
+			A.CNO DESC
+	</select>
+	<select id="projectBidReCnoLst" parameterType="dexcore.project.vo.ProjectBidCnoMailVO" resultType="dexcore.project.vo.ProjectBidCnoMailVO">
+		/* 재견적 참여업체 리스트(가장 높은 차수 기준) */
+		/*	ProjectDAO.projectBidReCnoLst	*/
+		SELECT
+			A.PROJECT_NO		as	projectNo		,
+			A.BID_NO			as	bidNo			,
+			A.CNO				as	cno				,
+			A.CNO_STATE			as	cnoState		,
+			A.GIVEUP_REASON		as	giveupReason	,
+			A.GIVEUP_REGDATE	as	giveupRegdate	,
+			NVL2(D.BID_MONEY, 'O', 'X') AS submitted,
+			A.REGDATE			as	regdate			,
+			C.USER_ID			as	userId			,
+			B.USER_KEY			as	userKey			,
+			B.COMPANY_KOR		as	companyKor		,
+			B.CEO				as	ceo				,
+			B.EMAIL 			as 	email			,
+			D.BID_ORDER 		AS	bidOrder 		,
+			D.ESTIMATE_ORDER 	AS 	estimateOrder	,
+			D.INAPPROPRIATE_YN 	as inappropriateYn
+		FROM
+			DC_PROJECT_BID_CNO A 			,
+			DC_USER_COMPANY B				,
+			DC_USER C						,
+			DC_PROJECT_BID_CNO_ESTIMATE D
+		WHERE
+			A.PROJECT_NO		= #{projectNo}
+		  AND A.BID_NO			= #{bidNo}
+		  AND B.CNO 			IS NOT NULL
+		  AND A.CNO				= B.CNO
+		  AND B.USER_KEY		= C.USER_KEY
+		  AND A.BID_NO 			= D.BID_NO (+)
+		  AND A.CNO 			= D.CNO (+)
+		  AND D.BID_ORDER 		= (
+			SELECT MAX(D_sub.BID_ORDER)
+			FROM DC_PROJECT_BID_CNO_ESTIMATE D_sub
+			WHERE D_sub.BID_NO = A.BID_NO)
+		  AND D.ESTIMATE_ORDER IS NULL
+		ORDER BY
+			A.CNO DESC
+	</select>
+	<select id="projectBidFinalCnoLst" parameterType="dexcore.project.vo.ProjectBidCnoMailVO" resultType="dexcore.project.vo.ProjectBidCnoMailVO">
+		/* 최종견적 참여업체 리스트(가장 높은 차수 기준) */
+		/*	ProjectDAO.projectBidFinalCnoLst	*/
+		SELECT
+			A.PROJECT_NO		as	projectNo		,
+			A.BID_NO			as	bidNo			,
+			A.CNO				as	cno				,
+			A.CNO_STATE			as	cnoState		,
+			A.GIVEUP_REASON		as	giveupReason	,
+			A.GIVEUP_REGDATE	as	giveupRegdate	,
+			NVL2(D.BID_MONEY, 'O', 'X') AS submitted,
+			DECODE(D.CNO_STATE, 'SB', 'O', NULL, 'X') AS isWin,
+			A.REGDATE			as	regdate			,
+			C.USER_ID			as	userId			,
+			B.USER_KEY			as	userKey			,
+			B.COMPANY_KOR		as	companyKor		,
+			B.CEO				as	ceo				,
+			B.EMAIL 			as 	email			,
+			D.BID_ORDER 		AS	bidOrder 		,
+			D.ESTIMATE_ORDER 	AS  estimateOrder	,
+			D.BID_MONEY 		AS  bidMoney
+		FROM
+			DC_PROJECT_BID_CNO A 			,
+			DC_USER_COMPANY B				,
+			DC_USER C						,
+			DC_PROJECT_BID_CNO_ESTIMATE D
+		WHERE
+			A.PROJECT_NO		= #{projectNo}
+		  AND A.BID_NO			= #{bidNo}
+		  AND B.CNO 			IS NOT NULL
+		  AND A.CNO				= B.CNO
+		  AND B.USER_KEY		= C.USER_KEY
+		  AND A.BID_NO 			= D.BID_NO (+)
+		  AND A.CNO 			= D.CNO (+)
+		  AND D.BID_ORDER 		= (
+			SELECT MAX(D_sub.BID_ORDER)
+			FROM DC_PROJECT_BID_CNO_ESTIMATE D_sub
+			WHERE D_sub.BID_NO = A.BID_NO
+		)
+		  AND D.ESTIMATE_ORDER = (
+			SELECT MAX(D_sub.ESTIMATE_ORDER)
+			FROM DC_PROJECT_BID_CNO_ESTIMATE D_sub
+			WHERE D_sub.BID_NO = A.BID_NO
+		)
+		ORDER BY
+			A.CNO DESC
+	</select>
+
+	<select id="projectBidCnoLst" parameterType="dexcore.project.vo.ProjectBidCnoVO" resultType="dexcore.project.vo.ProjectBidCnoVO">
+		/*	ProjectDAO.projectBidCnoLst	*/
+		SELECT
+			A.PROJECT_NO		as	projectNo		,
+			A.BID_NO			as	bidNo			,
+			A.CNO				as	cno				,
+			A.CNO_STATE			as	cnoState		,
+			A.GIVEUP_REASON		as	giveupReason	,
+			A.GIVEUP_REGDATE	as	giveupRegdate	,
+			A.REGDATE			as	regdate			,
+			C.USER_ID			as	userId			,
+			B.USER_KEY			as	userKey			,
+			B.COMPANY_KOR		as	companyKor		,
+			B.CEO				as	ceo				,
+			B.EMAIL				as	email
+		FROM 
+			DC_PROJECT_BID_CNO A	,
+			DC_USER_COMPANY B		,
+			DC_USER C
+		WHERE 
+			A.PROJECT_NO	= #{projectNo}	AND
+			A.BID_NO		= #{bidNo}		AND
+			B.CNO IS NOT NULL				AND
+			A.CNO			= B.CNO			AND
+			B.USER_KEY		= C.USER_KEY
+		ORDER BY 
+			A.CNO DESC
+	</select>
+
+	<select id="projectBidCnoAvailableLst" parameterType="dexcore.project.vo.ProjectBidCnoVO" resultType="dexcore.project.vo.ProjectBidCnoVO">
+		/*	ProjectDAO.projectBidCnoAvailableLst	*/
+		SELECT 
+			DISTINCT CNO 
+		FROM 
+			DC_PROJECT_BID_CNO 
+		WHERE 
+			PROJECT_NO	= #{projectNo}	AND 
+			BID_NO		= #{bidNo}		AND 
+			CNO_STATE IS NULL
+	</select>
+
+	<select id="projectBidCnoSel" parameterType="dexcore.project.vo.ProjectBidCnoVO" resultType="dexcore.project.vo.ProjectBidCnoVO">
+		/* ProjectDAO.projectBidCnoSel */
+		SELECT 
+			<include refid="proejctBidCnoColumns" />
+		FROM 
+			DC_PROJECT_BID_CNO 
+		WHERE 
+			PROJECT_NO	= #{projectNo}	AND 
+			BID_NO		= #{bidNo} 		AND
+			CNO			= #{cno}
+	</select>
+
+	<insert id="projectBidCnoIns" parameterType="dexcore.project.vo.ProjectBidCnoVO">
+		/*	ProjectDAO.projectBidCnoIns	*/
+		INSERT INTO
+			DC_PROJECT_BID_CNO(PROJECT_NO, BID_NO, CNO, UPDUSER, UPDDATE, REGUSER, REGDATE)
+		VALUES(
+			#{projectNo}		,
+			#{bidNo}			,
+			#{cno}				,
+			#{upduser}			,
+			SYSTIMESTAMP		,
+			#{reguser}			,
+			SYSTIMESTAMP
+		)
+	</insert>
+
+	<insert id="projectBidCnoRegdateIns" parameterType="dexcore.project.vo.ProjectBidCnoVO">
+		/*	ProjectDAO.projectBidCnoRegdateIns	*/
+		INSERT INTO
+			DC_PROJECT_BID_CNO(PROJECT_NO, BID_NO, CNO, UPDUSER, UPDDATE, REGUSER, REGDATE, ADD_REGUSER, ADD_REGDATE)
+		VALUES(
+			#{projectNo}		,
+			#{bidNo}			,
+			#{cno}				,
+			#{upduser}			,
+			SYSTIMESTAMP		,
+			#{reguser}			,
+			SYSTIMESTAMP		,
+			#{reguser}			,
+			SYSTIMESTAMP
+		)
+	</insert>
+
+	<update id="projectBidCnoStateUpd" parameterType="dexcore.project.vo.ProjectBidCnoVO">
+		/*	ProjectDAO.projectBidCnoStateUpd	*/
+		UPDATE
+			DC_PROJECT_BID_CNO
+		SET
+			CNO_STATE	= #{cnoState}		,
+			UPDUSER		= #{upduser}		,
+			UPDDATE		= SYSTIMESTAMP
+		WHERE
+			PROJECT_NO	= #{projectNo}	AND
+			BID_NO		= #{bidNo}		AND
+			CNO			= #{cno}			
+	</update>
+
+	<update id="projectBidCnoDefaultStateUpd" parameterType="dexcore.project.vo.ProjectBidCnoVO">
+		/*	ProjectDAO.projectBidCnoDefaultStateUpd	*/
+		UPDATE
+			DC_PROJECT_BID_CNO
+		SET
+			CNO_STATE	= 'N'
+		WHERE
+			PROJECT_NO	= #{projectNo}	AND
+			BID_NO		= #{bidNo}		AND
+			CNO_STATE	= 'Y'			
+	</update>
+
+	<update id="projectBidCnoGiveupUpd" parameterType="dexcore.project.vo.ProjectBidCnoVO">
+		/*	ProjectDAO.projectBidCnoGiveupUpd	*/
+		UPDATE
+			DC_PROJECT_BID_CNO
+		SET
+			CNO_STATE		= 'O'				,
+			GIVEUP_REASON	= #{giveupReason}	,
+			GIVEUP_REGDATE	= SYSTIMESTAMP
+		WHERE
+			PROJECT_NO	= #{projectNo}	AND
+			BID_NO		= #{bidNo}		AND
+			CNO			= #{cno}			
+	</update>
+
+	<delete id="projectBidCnoDel" parameterType="dexcore.project.vo.ProjectBidCnoVO">
+		/*	ProjectDAO.projectBidCnoDel	*/
+		DELETE FROM
+			DC_PROJECT_BID_CNO
+		WHERE
+			PROJECT_NO	= #{projectNo}	AND
+			BID_NO		= #{bidNo}
+	</delete>
+
+
+
+
+
+
+	<select id="projectBidCnoEstimateLst" parameterType="dexcore.project.vo.ProjectBidCnoEstimateVO" resultType="dexcore.project.vo.ProjectBidCnoEstimateVO">
+		SELECT
+			A.PROJECT_NO		as	projectNo			,
+			A.BID_NO			as	bidNo				,
+			A.BID_ORDER			as	bidOrder			,
+			A.ESTIMATE_ORDER	as	estimateOrder		,
+			A.CNO				as	cno					,
+			B.COMPANY_KOR		as	companyKor			,
+			A.ESTIMATE_ID		as	estimateId			,
+			A.BID_MONEY			as	bidMoney			,
+			A.RESULT_ID			as	resultId			,
+			A.INAPPROPRIATE_YN	as	inappropriateYn		,
+			A.CNO_STATE			as	cnoState			,
+			A.TEMP_CNO_STATE	as	tempCnoState		,
+			A.UPDUSER			as	upduser				,
+			A.UPDDATE			as	upddate				,
+			A.REGUSER			as	reguser				,
+			A.REGDATE			as	regdate				,
+			A.CNO_MANAGER_CODE	as cnoManagerCode
+		FROM 
+			DC_PROJECT_BID_CNO_ESTIMATE A	,
+			DC_USER_COMPANY B
+		WHERE
+			A.CNO			= B.CNO			AND
+			A.PROJECT_NO	= #{projectNo}	AND
+			A.BID_NO		= #{bidNo}
+		ORDER BY 
+			A.BID_ORDER DESC, DECODE(A.ESTIMATE_ORDER, NULL, '0', A.ESTIMATE_ORDER) DESC, A.REGDATE DESC 
+	</select>
+
+	<select id="projectBidCnoEstimateAvailableLst" parameterType="dexcore.project.vo.ProjectBidCnoEstimateVO" resultType="dexcore.project.vo.ProjectBidCnoEstimateVO">
+		/*	ProjectDAO.projectBidCnoEstimateAvailableLst	*/
+		SELECT 
+			DISTINCT CNO 
+		FROM 
+			DC_PROJECT_BID_CNO_ESTIMATE 
+		WHERE 
+			PROJECT_NO	= #{projectNo}	AND 
+			BID_NO		= #{bidNo}		AND 
+			CNO_STATE IS NULL			AND
+			CNO NOT IN(
+				SELECT 
+					CNO
+				FROM            
+					DC_PROJECT_BID_CNO_ESTIMATE
+				WHERE           
+					PROJECT_NO	= #{projectNo}	AND 
+					BID_NO		= #{bidNo}		AND 
+					CNO_STATE 	= 'O'
+			)
+	</select>
+
+	<select id="projectBidCnoEstimateOrderLst" parameterType="dexcore.project.vo.ProjectBidCnoEstimateVO" resultType="dexcore.project.vo.ProjectBidCnoEstimateVO">
+		/*	ProjectDAO.projectBidCnoEstimateOrderLst	*/
+		SELECT 
+			PROJECT_NO		 as	projectNo		,
+			BID_NO			 as	bidNo			,
+			BID_ORDER		 as	bidOrder		,
+			ESTIMATE_ORDER	 as	estimateOrder	,
+			CNO				 as	cno				,
+			ESTIMATE_ID 	 as	estimateId		,
+			CNO_MANAGER_CODE as cnoManagerCode
+		FROM 
+			DC_PROJECT_BID_CNO_ESTIMATE 
+		WHERE 
+			(PROJECT_NO, BID_NO, BID_ORDER, DECODE(ESTIMATE_ORDER, NULL, '0', ESTIMATE_ORDER)) IN(
+				SELECT 
+					PROJECT_NO		, 
+					BID_NO			, 
+					BID_ORDER		,
+					DECODE(ESTIMATE_ORDER, NULL, '0', ESTIMATE_ORDER) 
+				FROM 
+					DC_PROJECT_BID 
+				WHERE 
+					PROJECT_NO	= #{projectNo}	AND 
+					BID_NO		= #{bidNo} 
+			)
+	</select>
+
+	<select id="projectBidCnoEstimatePrevOrderLst" parameterType="dexcore.project.vo.ProjectBidCnoEstimateVO" resultType="dexcore.project.vo.ProjectBidCnoEstimateVO">
+		SELECT
+			PROJECT_NO	as	projectNo		,
+			BID_NO		as	bidNo			,
+			BID_ORDER	as	bidOrder		,
+			CNO			as	cno				,
+			CNO_MANAGER_CODE as cnoManagerCode
+		FROM 
+			DC_PROJECT_BID_CNO_ESTIMATE 
+		WHERE 
+			PROJECT_NO	= #{projectNo}	AND 
+			BID_NO		= #{bidNo} 		AND
+			BID_ORDER	= #{bidOrder}	AND
+			CNO_STATE IS NULL
+	</select>
+
+	<select id="projectBidCnoEstimateAvailableMailLst" parameterType="dexcore.project.vo.ProjectBidCnoEstimateVO" resultType="dexcore.project.vo.ProjectBidCnoEstimateVO">
+		SELECT 
+			B.COMPANY_KOR
+		FROM 
+			DC_PROJECT_BID_CNO_ESTIMATE A ,
+			DC_USER_COMPANY B 	
+		WHERE 
+			A.CNO			= B.CNO AND
+			A.PROJECT_NO	= #{projectNo} AND 
+			A.BID_NO		= #{bidNo} AND 
+			A.BID_ORDER		= 0 AND 
+			DECODE(A.ESTIMATE_ORDER, NULL, 0, A.ESTIMATE_ORDER) = 0 AND 
+			A.CNO_STATE IS NULL
+	</select>
+
+	<select id="projectBidCnoEstimateSbSel" parameterType="dexcore.project.vo.ProjectBidCnoEstimateVO" resultType="dexcore.project.vo.ProjectBidCnoEstimateVO">
+		/*	ProjectDAO.projectBidCnoEstimateSbSel	*/
+		SELECT
+			A.PROJECT_NO		as	projectNo			,
+			A.BID_NO			as	bidNo				,
+			A.BID_ORDER			as	bidOrder			,
+			A.ESTIMATE_ORDER	as	estimateOrder		,
+			A.CNO				as	cno					,
+			B.COMPANY_KOR		as	companyKor			,
+			B.USER_KEY			as	userKey				,
+			A.ESTIMATE_ID		as	estimateId			,
+			A.BID_MONEY			as	bidMoney			,
+			A.RESULT_ID			as	resultId			,
+			A.INAPPROPRIATE_YN	as	inappropriateYn		,
+			A.CNO_STATE			as	cnoState			,
+			A.TEMP_CNO_STATE	as	tempCnoState		,
+			A.UPDUSER			as	upduser				,
+			A.UPDDATE			as	upddate				,
+			A.REGUSER			as	reguser				,
+			A.REGDATE			as	regdate				,
+			A.CNO_MANAGER_CODE	as cnoManagerCode
+		FROM 
+			DC_PROJECT_BID_CNO_ESTIMATE A	,
+			DC_USER_COMPANY B
+		WHERE
+			A.CNO			= B.CNO			AND
+			A.PROJECT_NO	= #{projectNo}	AND
+			A.BID_NO		= #{bidNo}		AND
+			A.CNO_STATE		= 'SB'
+	</select>
+
+	<select id="projectBidCnoEstimateSel" parameterType="dexcore.project.vo.ProjectBidCnoEstimateVO" resultType="dexcore.project.vo.ProjectBidCnoEstimateVO">
+		/*	ProjectDAO.projectBidCnoEstimateSel	*/
+		SELECT
+			<include refid="proejctBidCnoEstimateColumns" />
+		FROM 
+			DC_PROJECT_BID_CNO_ESTIMATE A
+		WHERE 
+			A.PROJECT_NO	= #{projectNo}	AND
+			A.BID_NO		= #{bidNo}		AND
+			A.BID_ORDER		= #{bidOrder}	AND
+			A.CNO			= #{cno}
+	</select>
+
+
+	<select id="projectBidCnoEstimateUniqueSel" parameterType="dexcore.project.vo.ProjectBidCnoEstimateVO" resultType="dexcore.project.vo.ProjectBidCnoEstimateVO">
+		/*	ProjectDAO.projectBidCnoEstimateUniqueSel	*/
+		SELECT
+			<include refid="proejctBidCnoEstimateColumns" />
+		FROM 
+			DC_PROJECT_BID_CNO_ESTIMATE A
+		WHERE 
+			A.PROJECT_NO		= #{projectNo}		AND
+			A.BID_NO			= #{bidNo}			AND
+			A.BID_ORDER			= #{bidOrder}		AND
+			A.CNO				= #{cno}			AND
+			<choose>
+				<when test="estimateOrder != null">
+					A.ESTIMATE_ORDER	= #{estimateOrder}
+				</when>
+				<otherwise>
+					A.ESTIMATE_ORDER IS NULL
+				</otherwise>
+			</choose>				
+	</select>
+
+	<insert id="projectBidCnoEstimateIns" parameterType="dexcore.project.vo.ProjectBidCnoEstimateVO">
+		/*	ProjectDAO.projectBidCnoEstimateIns	*/
+		INSERT INTO
+			DC_PROJECT_BID_CNO_ESTIMATE(
+				PROJECT_NO			, 
+				BID_NO				, 
+				BID_ORDER			,
+				ESTIMATE_ORDER		,
+				CNO					, 
+				ESTIMATE_ID			, 
+				BID_MONEY			, 
+				RESULT_ID			, 
+				INAPPROPRIATE_YN	,
+				CNO_STATE			,
+				UPDUSER				, 
+				UPDDATE				, 
+				REGUSER				, 
+				REGDATE				,
+				CNO_MANAGER_CODE
+			)
+		VALUES(
+			#{projectNo}			,
+			#{bidNo}				,
+			#{bidOrder}				,
+			#{estimateOrder}		,
+			#{cno}					,
+			#{estimateId}			,
+			#{bidMoney}				,
+			#{resultId}				,
+			#{inappropriateYn}		,
+			#{cnoState}				,
+			#{upduser}				,
+			SYSTIMESTAMP			,
+			#{reguser}				,
+			SYSTIMESTAMP			,
+		    #{cnoManagerCode}
+		)
+	</insert>
+
+	<update id="projectBidCnoEstimateUpd" parameterType="dexcore.project.vo.ProjectBidCnoEstimateVO">
+		/*	ProjectDAO.projectBidCnoEstimateUpd	*/
+		UPDATE
+			DC_PROJECT_BID_CNO_ESTIMATE
+		SET
+			ESTIMATE_ID			= #{estimateId}	,
+			BID_MONEY			= #{bidMoney}	,
+			UPDUSER				= #{upduser}	,
+			CNO_MANAGER_CODE 	= #{cnoManagerCode},
+			UPDDATE				= SYSTIMESTAMP
+		WHERE	
+			PROJECT_NO		= #{projectNo}	AND
+			BID_NO			= #{bidNo}		AND
+			BID_ORDER		= #{bidOrder}	AND
+			CNO				= #{cno}		AND
+			ESTIMATE_ORDER	IS NULL
+	</update>
+	
+	
+
+	<update id="projectBidCnoEstimateInappropriateInitUpd" parameterType="dexcore.project.vo.ProjectBidCnoEstimateVO">
+		/*	ProjectDAO.projectBidCnoEstimateInappropriateInitUpd	*/
+		UPDATE
+			DC_PROJECT_BID_CNO_ESTIMATE
+		SET
+			INAPPROPRIATE_YN	= NULL
+		WHERE	
+			PROJECT_NO			= #{projectNo}	AND
+			BID_NO				= #{bidNo}		AND
+			BID_ORDER			= #{bidOrder}	AND
+			ESTIMATE_ORDER		IS NULL
+	</update>
+
+	<update id="projectBidCnoEstimateInappropriateUpd" parameterType="dexcore.project.vo.ProjectBidCnoEstimateVO">
+		/*	ProjectDAO.projectBidCnoEstimateInappropriateUpd	*/
+		UPDATE
+			DC_PROJECT_BID_CNO_ESTIMATE
+		SET
+			INAPPROPRIATE_YN	= #{inappropriateYn}
+		WHERE	
+			PROJECT_NO			= #{projectNo}	AND
+			BID_NO				= #{bidNo}		AND
+			BID_ORDER			= #{bidOrder}	AND
+			CNO					= #{cno}		AND
+			ESTIMATE_ORDER		IS NULL
+	</update>
+
+	<update id="projectBidCnoEstimateStateUpd" parameterType="dexcore.project.vo.ProjectBidCnoEstimateVO">
+		/*	ProjectDAO.projectBidCnoEstimateStateUpd	*/
+		UPDATE
+			DC_PROJECT_BID_CNO_ESTIMATE
+		SET
+			CNO_STATE		= #{cnoState}		,
+			UPDUSER			= #{upduser}		,
+			UPDDATE			= SYSTIMESTAMP
+		WHERE
+			PROJECT_NO		= #{projectNo}		AND
+			BID_NO			= #{bidNo}			AND
+			BID_ORDER		= #{bidOrder}		AND
+			CNO				= #{cno}			AND			
+			<choose>
+				<when test="estimateOrder != null">
+					ESTIMATE_ORDER	= #{estimateOrder}
+				</when>
+				<otherwise>
+					ESTIMATE_ORDER IS NULL
+				</otherwise>
+			</choose>				
+	</update>
+
+	<update id="projectBidCnoEstimateTempStateUpd" parameterType="dexcore.project.vo.ProjectBidCnoEstimateVO">
+		/*	ProjectDAO.projectBidCnoEstimateTempStateUpd	*/
+		UPDATE
+			DC_PROJECT_BID_CNO_ESTIMATE
+		SET
+			TEMP_CNO_STATE	= #{tempCnoState}	,
+			UPDUSER			=	#{upduser}		,
+			UPDDATE			=	SYSTIMESTAMP
+		WHERE
+			PROJECT_NO		= #{projectNo}		AND
+			BID_NO			= #{bidNo}			AND
+			BID_ORDER		= #{bidOrder}		AND
+			CNO				= #{cno}			AND
+			ESTIMATE_ORDER IS NULL
+	</update>
+
+	<update id="projectBidCnoEstimateResultIns" parameterType="dexcore.project.vo.ProjectBidCnoEstimateVO">
+		UPDATE
+			DC_PROJECT_BID_CNO_ESTIMATE
+		SET
+			RESULT_ID			= #{resultId}			,
+			INAPPROPRIATE_YN	= #{inappropriateYn}	,
+			UPDUSER				= #{upduser}			,
+			UPDDATE				= SYSTIMESTAMP
+		WHERE	
+			PROJECT_NO			= #{projectNo}	AND
+			BID_NO				= #{bidNo}		AND
+			BID_ORDER			= #{bidOrder}	AND
+			CNO					= #{cno}		AND
+			ESTIMATE_ORDER IS NULL
+	</update>
+
+<!-- 	<update id="projectBidCnoFinalEstimateMoneyUpd" parameterType="dexcore.project.vo.ProjectBidCnoEstimateVO"> -->
+<!-- 		UPDATE -->
+<!-- 			DC_PROJECT_BID_CNO_ESTIMATE -->
+<!-- 		SET -->
+<!-- 			BID_MONEY	= #{bidMoney} -->
+<!-- 		WHERE	 -->
+<!-- 			PROJECT_NO	= #{projectNo}	AND -->
+<!-- 			BID_NO		= #{bidNo}		AND -->
+<!-- 			CNO			= #{cno}		AND -->
+<!-- 			DEL_YN		= 'N' -->
+<!-- 	</update> -->
+
+	<update id="projectBidCnoEstimateDel" parameterType="dexcore.project.vo.ProjectBidCnoEstimateVO">
+		UPDATE
+			DC_PROJECT_BID_CNO_ESTIMATE
+		SET
+			DEL_YN			= 'Y'				,
+			UPDUSER			=	#{upduser}		,
+			UPDDATE			=	SYSTIMESTAMP
+		WHERE	
+			PROJECT_NO	= #{projectNo}	AND
+			BID_NO		= #{bidNo}		AND
+			CNO			= #{cno}		AND
+			DEL_YN		= 'N'
+	</update>
+
+	<update id="projectBidCnoEstimateAllDel" parameterType="dexcore.project.vo.ProjectBidCnoEstimateVO">
+		UPDATE
+			DC_PROJECT_BID_CNO_ESTIMATE
+		SET
+			DEL_YN			=	'Y'
+		WHERE	
+			PROJECT_NO	= #{projectNo}	AND
+			BID_NO		= #{bidNo}		AND
+			DEL_YN		= 'N'
+	</update>
+
+
+
+	<select id="ebidManaAssiProjCnt" parameterType="dexcore.project.vo.EbidManaAssiProjVO" resultType="int">
+		SELECT
+			COUNT(JNO)	as	totalCnt
+		FROM
+			EBID_MANA_ASSI_PROJ
+		WHERE
+			UNO		=	#{uno}
+	</select>
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	<select id="projectContractSearchLst" parameterType="dexcore.project.vo.ProjectContractSearchVO" resultType="dexcore.project.vo.ProjectContractSearchVO">
+		/*	ProjectDAO.projectContractSearchLst	*/
+		SELECT
+			*
+		FROM
+		(
+			SELECT
+				ROWNUM	as	rnum	,
+				A.*
+			FROM
+			(
+				SELECT
+					B.JOB_NAME			as	jobName			,
+					A.CONTRACT_NO		as	contractNo		,
+					A.PROJECT_NO		as	projectNo		,
+					A.CONTRACT_ORDER	as	contractOrder	,
+					A.FINAL_ORDER_YN	as	finalOrderYn	,
+					A.BID_NO			as	bidNo			,
+					A.TITLE				as	title			,
+					A.CNO				as	cno				,
+					C.COMPANY_KOR		as	companyKor		,
+					A.CNO_MANAGER		as	cnoManager		,
+					(
+						SELECT 
+							USER_NAME 
+						FROM 
+							DC_USER_COMPANY_MANAGER 
+						WHERE 
+							USER_KEY = C.USER_KEY AND CODE = A.CNO_MANAGER
+					) 					as	cnoManagerNm	,
+					A.DOWN_PAYMENT		as	downPayment		,
+					A.CONTRACT_DAY		as	contractDay		,
+					A.MONETARY_UNIT		as	monetaryUnit	,
+					A.PONO				as	pono			,
+					A.FILES				as	files			,
+					A.REVENUE_STAMP		as	revenueStamp	,
+					A.CONTRACT_STATE	as	contractState	,
+					A.INPUT_GUBUN		as	inputGubun		,
+					A.REGUSER			as	reguser			,
+					(
+						SELECT 
+							USER_NAME 
+						FROM 
+							EBID_USER_AUTH a 
+						WHERE 
+							UNO = A.REGUSER
+					)					as	reguserNm		,
+					A.REGDATE			as	regdate
+				FROM 
+					DC_PROJECT_CONTRACT A	,
+					EBID_PROJECT B			,
+					DC_USER_COMPANY C
+				WHERE
+					A.PROJECT_NO		=	B.JNO	AND
+					A.CNO				=	C.CNO	AND
+					A.FINAL_ORDER_YN	=	'Y'
+					<if test="settingJno != null">
+						AND B.JNO = #{settingJno} 
+					</if>
+					<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(searchContractStateType)">
+						<if test='@org.apache.commons.lang3.StringUtils@defaultString(searchContractStateType).equals("ongoing")'>
+							AND CONTRACT_STATE IN('I','S','P')
+						</if>
+						<if test='@org.apache.commons.lang3.StringUtils@defaultString(searchContractStateType).equals("complete")'>
+							AND CONTRACT_STATE IN ('C', 'F')
+						</if>
+					</if>
+					<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(schKeyValue)">
+						<choose>
+							<when test="schKeyWord == 'jobName'">
+								AND UPPER(B.JOB_NAME) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+							</when>
+							<when test="schKeyWord == 'title'">
+								AND UPPER(A.TITLE) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+							</when>
+				  			<when test="schKeyWord == 'compName'">
+				  				AND UPPER(C.COMPANY_KOR) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+							</when>
+							<when test="schKeyWord == 'pono'">
+								AND UPPER(A.PONO) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+							</when>
+						</choose>
+					</if>
+					<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(searchState)">
+						AND A.CONTRACT_STATE = #{searchState}
+					</if>
+
+					<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(searchStartDate)">
+						AND TO_CHAR(TO_DATE(A.CONTRACT_DAY), 'YYYY-MM-DD') <![CDATA[>=]]> TO_DATE(#{searchStartDate}, 'YYYY-MM-DD')
+					</if>
+		
+					<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(searchEndDate)">
+						AND TO_CHAR(TO_DATE(A.CONTRACT_DAY), 'YYYY-MM-DD') <![CDATA[<=]]> TO_DATE(#{searchEndDate}, 'YYYY-MM-DD')
+					</if>
+					<if test="searchAuthCheck">
+						AND REGUSER = #{uno}
+					</if>
+					<if test="!searchAuthCheck">
+						<if test="searchManagerCheck">
+							AND B.JNO IN(
+								SELECT
+									JNO
+								FROM
+									EBID_MANA_ASSI_PROJ
+								WHERE
+									UNO	=	${uno}
+							)
+						</if>
+						<if test="searchCompanyCheck">
+							AND A.CNO = ${cno}
+						</if>
+					</if>			
+
+				ORDER BY
+					A.REGDATE DESC
+			) A
+		)
+		WHERE
+			RNUM BETWEEN #{firstIndex} AND #{lastIndex}
+	</select>	
+
+	<select id="projectContractLst" parameterType="dexcore.project.vo.ProjectContractSearchVO" resultType="dexcore.project.vo.ProjectContractSearchVO">
+		/*	ProjectDAO.projectContractLst	*/
+		SELECT
+			B.JOB_NAME			as	jobName			,
+			A.CONTRACT_NO		as	contractNo		,
+			A.PROJECT_NO		as	projectNo		,
+			A.CONTRACT_ORDER	as	contractOrder	,
+			A.FINAL_ORDER_YN	as	finalOrderYn	,
+			A.BID_NO			as	bidNo			,
+			A.TITLE				as	title			,
+			A.CNO				as	cno				,
+			C.COMPANY_KOR		as	companyKor		,
+			A.CNO_MANAGER		as	cnoManager		,
+			(
+				SELECT 
+					USER_NAME 
+				FROM 
+					DC_USER_COMPANY_MANAGER 
+				WHERE 
+					USER_KEY = C.USER_KEY AND CODE = A.CNO_MANAGER
+			) 					as	cnoManagerNm	,
+			A.DOWN_PAYMENT		as	downPayment		,
+			A.CONTRACT_DAY		as	contractDay		,
+			A.MONETARY_UNIT		as	monetaryUnit	,
+			A.PONO				as	pono			,
+			A.FILES				as	files			,
+			A.REVENUE_STAMP		as	revenueStamp	,
+			A.CONTRACT_STATE	as	contractState	,
+			A.INPUT_GUBUN		as	inputGubun		,
+			A.REGUSER			as	reguser			,
+			A.REGDATE			as	regdate
+		FROM 
+			DC_PROJECT_CONTRACT A	,
+			EBID_PROJECT B			,
+			DC_USER_COMPANY C
+		WHERE
+			A.PROJECT_NO		=	B.JNO			AND
+			A.CNO				=	C.CNO			AND
+			A.PROJECT_NO		=	#{projectNo}	AND
+			A.CONTRACT_NO		=	#{contractNo}
+		ORDER BY
+			A.CONTRACT_ORDER DESC
+	</select>
+
+	<select id="projectContractSignLst" parameterType="String" resultType="dexcore.project.vo.ProjectContractVO">
+		/* ProjectDAO.projectContractSignLst */
+		SELECT
+			*
+		FROM
+			DC_PROJECT_CONTRACT t1
+		WHERE
+		1 = 1
+		<choose>
+			<when test="@org.apache.commons.lang3.StringUtils@isNotEmpty(sigdate)">
+				AND TO_CHAR(t1.SIGDATE, 'yyyy-MM-dd') = #{sigdate}
+			</when>
+			<otherwise>
+				AND TO_CHAR(t1.SIGDATE, 'yyyy-MM-dd') = (SELECT TO_CHAR(SYSDATE, 'yyyy-MM-dd') FROM DUAL)
+			</otherwise>
+		</choose>
+	</select>
+
+	<select id="projectContractSel" parameterType="dexcore.project.vo.ProjectContractSearchVO" resultType="dexcore.project.vo.ProjectContractSearchVO">
+		/*	ProjectDAO.projectContractSel	*/
+		SELECT
+			B.JOB_NAME				as	jobName			,
+			A.CONTRACT_NO			as	contractNo		,
+			A.PROJECT_NO			as	projectNo		,
+			A.CONTRACT_ORDER		as	contractOrder	,
+			A.FINAL_ORDER_YN		as	finalOrderYn	,
+			A.BID_NO				as	bidNo			,
+			A.TITLE					as	title			,
+			A.CNO					as	cno				,
+			C.COMPANY_KOR			as	companyKor		,
+			A.CNO_MANAGER			as	cnoManager		,
+			(
+				SELECT 
+					USER_NAME 
+				FROM 
+					DC_USER_COMPANY_MANAGER 
+				WHERE 
+					USER_KEY = C.USER_KEY AND CODE = A.CNO_MANAGER
+			) 						as	cnoManagerNm	,
+			A.DOWN_PAYMENT			as	downPayment		,
+			A.CONTRACT_DAY			as	contractDay		,
+			A.CONTRACT_FINAL_DAY	as	contractDay		,
+			A.MONETARY_UNIT			as	monetaryUnit	,
+			A.PONO					as	pono			,
+			A.FILES					as	files			,
+			A.REVENUE_STAMP			as	revenueStamp	,
+			A.CONTRACT_STATE		as	contractState	,
+			A.INPUT_GUBUN			as	inputGubun		,
+			A.REGUSER				as	reguser			,
+			A.REGDATE				as	regdate
+		FROM 
+			DC_PROJECT_CONTRACT A	,
+			EBID_PROJECT B			,
+			DC_USER_COMPANY C
+		WHERE
+			A.PROJECT_NO	=	B.JNO			AND
+			A.CNO			=	C.CNO			AND
+			A.PROJECT_NO	=	#{projectNo}	AND
+			A.CONTRACT_NO	=	#{contractNo}
+	</select>
+
+
+	<select id="projectContractFinalSel" parameterType="dexcore.project.vo.ProjectContractSearchVO" resultType="dexcore.project.vo.ProjectContractSearchVO">
+		/*	ProjectDAO.projectContractFinalSel	*/
+
+		SELECT 
+			A.JOB_NAME				as	jobName				,
+			A.CONTRACT_NO			as	contractNo			,
+			A.PROJECT_NO			as	projectNo			,
+			A.CONTRACT_ORDER		as	contractOrder		,
+			A.FINAL_ORDER_YN		as	finalOrderYn		,
+			A.BID_NO				as	bidNo				,
+			A.TITLE					as	title				,
+			A.CNO					as	cno					,
+			A.USER_KEY				as	userKey				,
+			A.USER_ID				as	userId				,
+			A.COMPANY_KOR			as	companyKor			,
+			A.CNO_MANAGER			as	cnoManager			,
+			A.DOWN_PAYMENT			as	downPayment			,
+			A.CONTRACT_DAY			as	contractDay			,
+			A.CONTRACT_FINAL_DAY	as	contractFinalDay	,
+			A.MONETARY_UNIT			as	monetaryUnit		,
+			A.PONO					as	pono				,
+			A.FILES					as	files				,
+			A.REVENUE_STAMP			as	revenueStamp		,
+			A.CONTRACT_STATE		as	contractState		,
+			A.INPUT_GUBUN			as	inputGubun			,
+			B.USER_NAME				as	cnoManagerNm		,
+			B.HP					as	cnoManagerHp		,
+			B.EMAIL					as	cnoManagerEmail		,
+			A.REGUSER				as	reguser				,
+			A.REGDATE				as	regdate
+		FROM 
+		(
+			SELECT
+				B.JOB_NAME				,
+				A.CONTRACT_NO			,
+				A.PROJECT_NO			,
+				A.CONTRACT_ORDER		,
+				A.FINAL_ORDER_YN		,
+				A.BID_NO				,
+				A.TITLE					,
+				A.CNO					,
+				C.USER_KEY				,
+				D.USER_ID				,
+				C.COMPANY_KOR			,
+				A.CNO_MANAGER			,
+				A.DOWN_PAYMENT			,
+				A.CONTRACT_DAY			,
+				A.CONTRACT_FINAL_DAY	,
+				A.MONETARY_UNIT			,
+				A.PONO					,
+				A.FILES					,
+				A.REVENUE_STAMP			,
+				A.CONTRACT_STATE		,
+				A.INPUT_GUBUN			,
+				A.REGUSER				,
+				A.REGDATE			
+			FROM 
+				DC_PROJECT_CONTRACT A	,
+				EBID_PROJECT B			,
+				DC_USER_COMPANY C		,
+				DC_USER D
+			WHERE
+				A.PROJECT_NO		=	B.JNO				AND
+				A.CNO				=	C.CNO				AND
+				C.USER_KEY 			=	D.USER_KEY			AND
+				A.FINAL_ORDER_YN	=	'Y'					AND
+				A.PROJECT_NO		=	#{projectNo}		AND
+				A.CONTRACT_NO		=	#{contractNo}
+		) A, DC_USER_COMPANY_MANAGER B
+		WHERE 
+			A.USER_KEY = B.USER_KEY(+) AND
+			A.CNO_MANAGER = B.CODE(+)
+	</select>
+	
+	<select id="projectContractSearchCnt" parameterType="dexcore.project.vo.ProjectContractSearchVO" resultType="int">
+		/*	ProjectDAO.projectContractSearchCnt	*/
+		SELECT
+			COUNT(A.CONTRACT_NO)	as	totalCnt
+		FROM 
+			DC_PROJECT_CONTRACT A	,
+			EBID_PROJECT B			,
+			DC_USER_COMPANY C
+		WHERE
+			A.PROJECT_NO		=	B.JNO	AND
+			A.CNO				=	C.CNO	AND
+			A.FINAL_ORDER_YN	=	'Y'
+			<if test="settingJno != null">
+				AND B.JNO = #{settingJno} 
+			</if>
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(searchContractStateType)">
+				<if test='@org.apache.commons.lang3.StringUtils@defaultString(searchContractStateType).equals("ongoing")'>
+					AND CONTRACT_STATE IN('I','S','P')
+				</if>
+				<if test='@org.apache.commons.lang3.StringUtils@defaultString(searchContractStateType).equals("complete")'>
+					AND CONTRACT_STATE IN ('C', 'F')
+				</if>
+			</if>
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(schKeyValue)">
+				<choose>
+					<when test="schKeyWord == 'jobName'">
+						AND UPPER(B.JOB_NAME) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+					</when>
+					<when test="schKeyWord == 'title'">
+						AND UPPER(A.TITLE) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+					</when>
+					<when test="schKeyWord == 'compName'">
+						AND UPPER(C.COMPANY_KOR) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+					</when>
+					<when test="schKeyWord == 'pono'">
+						AND UPPER(A.PONO) LIKE '%' || UPPER(#{schKeyValue}) || '%'
+					</when>
+				</choose>
+			</if>
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(searchState)">
+				AND A.CONTRACT_STATE = #{searchState}
+			</if>
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(searchStartDate)">
+				<if test="searchDate == 'regdate'">
+					AND TO_CHAR(A.REGDATE, 'YYYY-MM-DD') >= #{searchStartDate}
+				</if>
+				<if test="searchDate == 'contractDay'">
+					AND TO_CHAR(TO_DATE(A.CONTRACT_DAY), 'YYYY-MM-DD') <![CDATA[>=]]> TO_DATE(#{searchStartDate}, 'YYYY-MM-DD')
+				</if>
+			</if>
+
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(searchEndDate)">
+				<if test="searchDate == 'regdate'">
+					AND TO_CHAR(A.REGDATE, 'YYYY-MM-DD') <![CDATA[<=]]> #{searchEndDate}
+				</if>
+				<if test="searchDate == 'contractDay'">
+					AND TO_CHAR(TO_DATE(A.CONTRACT_DAY), 'YYYY-MM-DD') <![CDATA[<=]]> TO_DATE(#{searchEndDate}, 'YYYY-MM-DD')
+				</if>
+			</if>
+			<if test="searchAuthCheck">
+				AND REGUSER = #{uno}
+			</if>
+			<if test="!searchAuthCheck">
+				<if test="searchManagerCheck">
+					AND B.JNO IN(
+						SELECT
+							JNO
+						FROM
+							EBID_MANA_ASSI_PROJ
+						WHERE
+							UNO	=	${uno}
+					)
+				</if>
+				<if test="searchCompanyCheck">
+					AND A.CNO = ${cno}
+				</if>
+			</if>			
+	</select>
+
+	<select id="projectContractBidNoCnt" parameterType="dexcore.project.vo.ProjectContractVO" resultType="int">
+		SELECT
+			COUNT(A.BID_NO)	as	totalCnt
+		FROM 
+			DC_PROJECT_CONTRACT A
+		WHERE
+			A.BID_NO = #{bidNo}
+	</select>
+
+	<select id="projectContractNo" resultType="int">
+		SELECT 
+			SEQ_PROJECT_CONTRACT_NO.NEXTVAL 
+		FROM 
+			DUAL
+	</select>
+
+	<insert id="projectContractIns" parameterType="dexcore.project.vo.ProjectContractVO">
+		/*	ProjectDAO.projectContractIns	*/
+		INSERT INTO
+			DC_PROJECT_CONTRACT(PROJECT_NO, CONTRACT_NO, CONTRACT_ORDER, FINAL_ORDER_YN, BID_NO, TITLE, CNO, CNO_MANAGER, DOWN_PAYMENT, CONTRACT_DAY, CONTRACT_FINAL_DAY, MONETARY_UNIT, PONO, FILES, REVENUE_STAMP, CONTRACT_STATE, INPUT_GUBUN, LOGINCODE, UPDUSER, UPDDATE, REGUSER, REGDATE)
+		VALUES(
+			#{projectNo}		, 
+			#{contractNo}		,
+			#{contractOrder}	,
+			#{finalOrderYn}		,
+			#{bidNo}			,
+			#{title}			,
+			#{cno}				,
+			#{cnoManager}		,
+			#{downPayment}		,
+			#{contractDay}		,
+			#{contractFinalDay}	,
+			#{monetaryUnit}		,
+			#{pono}				,
+			#{files}			,
+			#{revenueStamp}		,
+			#{contractState}	,
+			#{inputGubun}		,
+			#{logincode}		,
+			#{upduser}			,
+			SYSTIMESTAMP		,
+			#{reguser}			,
+			SYSTIMESTAMP
+		)
+	</insert>
+
+	<update id="projectContractFinalOrderNoUpd" parameterType="dexcore.project.vo.ProjectContractVO">
+		/*	ProjectDAO.projectContractFinalOrderNoUpd	*/
+		UPDATE
+			DC_PROJECT_CONTRACT
+		SET		
+			FINAL_ORDER_YN	=	'N'
+		WHERE
+			PROJECT_NO		=	#{projectNo}	AND
+			CONTRACT_NO		=	#{contractNo}
+	</update>
+
+	<update id="projectContractUpd" parameterType="dexcore.project.vo.ProjectContractVO">
+		/*	ProjectDAO.projectContractUpd	*/
+		UPDATE
+			DC_PROJECT_CONTRACT
+		SET		
+			<choose>
+				<when test="contractOrder == 0">
+					TITLE				= #{title}				, 
+					CNO_MANAGER			= #{cnoManager}			, 
+					DOWN_PAYMENT		= #{downPayment}		, 
+					CONTRACT_DAY		= #{contractDay}		, 
+					CONTRACT_FINAL_DAY	= #{contractFinalDay}	, 
+					MONETARY_UNIT		= #{monetaryUnit}		, 
+					PONO				= #{pono}				, 
+					REVENUE_STAMP		= #{revenueStamp} 		,
+					UPDUSER				= #{upduser}			,
+					UPDDATE				= SYSTIMESTAMP
+				</when>
+				<otherwise>
+					TITLE				= #{title}				, 
+					CNO_MANAGER			= #{cnoManager}			, 
+					DOWN_PAYMENT		= #{downPayment}		, 
+					CONTRACT_DAY		= #{contractDay}		, 
+					CONTRACT_FINAL_DAY	= #{contractFinalDay}	, 
+					MONETARY_UNIT		= #{monetaryUnit}		,
+					UPDUSER				= #{upduser}			,
+					UPDDATE				= SYSTIMESTAMP
+				</otherwise>
+			</choose>
+		WHERE
+			PROJECT_NO		=	#{projectNo}		AND
+			CONTRACT_NO		=	#{contractNo}		AND
+			FINAL_ORDER_YN	=	'Y'
+	</update>
+
+	<update id="projectContractStateUpd" parameterType="dexcore.project.vo.ProjectContractVO">
+		/*	ProjectDAO.projectContractStateUpd	*/
+		UPDATE
+			DC_PROJECT_CONTRACT
+		SET		
+			CONTRACT_STATE	=	#{contractState},
+			UPDUSER			=	#{upduser},
+			UPDDATE			=	SYSTIMESTAMP
+			<if test="isSignProcess != null and isSignProcess != ''">
+				<if test='"Y".equals(isSignProcess)'>
+					,SIGDATE		= 	SYSTIMESTAMP
+				</if>
+			</if>
+		WHERE
+			PROJECT_NO		=	#{projectNo}	AND
+			CONTRACT_NO		=	#{contractNo}	AND
+			FINAL_ORDER_YN	=	'Y'
+	</update>
+
+	<select id="projectContractStateCode" parameterType="dexcore.project.vo.ProjectContractSearchVO" resultType="String">
+		/* ProjectDAO.projectContractStateCode */
+		SELECT
+		    CONTRACT_STATE as contractState
+		FROM
+			DC_PROJECT_CONTRACT
+		WHERE
+		    PROJECT_NO = #{projectNo}
+			AND CONTRACT_NO = #{contractNo}
+			AND FINAL_ORDER_YN = 'Y'
+	</select>
+	
+</mapper>

@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="NotificationDAO">
+
+	<select id="notificationSearchLst" parameterType="dexcore.notification.vo.NotificationSearchVO" resultType="dexcore.notification.vo.NotificationSearchVO">
+		/*	NotificationDAO.notificationSearchLst	*/
+		SELECT
+			*
+		FROM
+		(
+			SELECT
+				ROWNUM			as	rnum		,
+				A.*
+			FROM
+			(
+				SELECT
+					A.NOTI_ID						as	notiId			,
+					A.USER_ID_KEY					as	userIdKey		,
+					A.FROM_USER_ID_KEY				as	fromUserIdKey	,
+					A.MESSAGE	 					as	message			,
+					NVL2(B.READ_DATE, 'Y', 'N')	 	as	isRead			,
+					A.REGDATE		 				as	regdate
+				FROM
+					DC_NOTIFICATION A
+					LEFT JOIN DC_NOTIFICATION_READ B ON A.NOTI_ID = B.NOTI_ID AND B.READ_USER_KEY = #{userIdKey}
+				WHERE
+					(A.USER_ID_KEY	= #{userIdKey}
+				   	<if test="isAdmin">
+						OR A.USER_ID_KEY = 'MANAGER'
+				   		OR A.USER_ID_KEY = 'ADMIN'
+					</if>
+				  	<if test="isManager">
+						OR A.USER_ID_KEY = 'MANAGER'
+					</if>
+					)
+					<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(schKeyValue)">
+						AND A.MESSAGE like '%' || #{schKeyValue} || '%'
+					</if>
+				ORDER BY
+					isRead, REGDATE DESC
+			) A
+		)
+		WHERE
+			RNUM BETWEEN #{firstIndex} AND #{lastIndex}
+	</select>
+
+	<select id="notificationReadNoneLst" parameterType="dexcore.notification.vo.NotificationVO" resultType="dexcore.notification.vo.NotificationVO">
+		/*	NotificationDAO.notificationReadNoneLst	*/
+		SELECT *
+		FROM
+		(
+			SELECT
+				ROW_NUMBER() OVER (ORDER BY ROWNUM DESC)	as	rnum		,
+				A.NOTI_ID										as	notiId		,
+				A.USER_ID_KEY									as	userIdKey	,
+				A.MESSAGE 									as	message		,
+				NVL2(B.READ_DATE, 'Y', 'N') 				as	isRead		,
+				A.REGDATE										as	regdate
+			FROM
+				DC_NOTIFICATION A
+				LEFT JOIN DC_NOTIFICATION_READ B ON A.NOTI_ID = B.NOTI_ID
+			WHERE
+				NVL2(B.READ_DATE, 'Y', 'N')	= 'N'
+				AND A.USER_ID_KEY	= #{userIdKey}
+				<if test="isAdmin">
+					OR A.USER_ID_KEY = 'MANAGER'
+					OR A.USER_ID_KEY = 'ADMIN'
+				</if>
+				<if test="isManager">
+					OR A.USER_ID_KEY = 'MANAGER'
+				</if>
+			ORDER BY
+				REGDATE DESC
+		) WHERE 
+			rnum BETWEEN 1 AND 5 
+	</select>
+
+	<select id="notificationSel" parameterType="dexcore.notification.vo.NotificationVO" resultType="dexcore.notification.vo.NotificationVO">
+		/*	NotificationDAO.notificationSel	*/
+		SELECT
+			A.NOTI_ID							as	notiId			,
+			A.USER_ID_KEY						as	userIdKey		,
+			A.FROM_USER_ID_KEY				as	fromUserIdKey	,
+			A.MESSAGE	 						as	message			,
+			NVL2(B.READ_DATE, 'Y', 'N')	 	as	isRead			,
+			A.REGDATE		 					as	regdate
+		FROM
+			DC_NOTIFICATION A
+			LEFT JOIN DC_NOTIFICATION_READ B ON A.NOTI_ID = B.NOTI_ID AND B.READ_USER_KEY = #{userIdKey}
+		WHERE
+			(A.USER_ID_KEY	= #{userIdKey}
+		  	<if test="isAdmin">
+				OR A.USER_ID_KEY = 'MANAGER'
+				OR A.USER_ID_KEY = 'ADMIN'
+			</if>
+			<if test="isManager">
+				OR A.USER_ID_KEY = 'MANAGER'
+			</if>
+			)
+			AND A.NOTI_ID	= #{notiId}
+	</select>
+
+	<select id="notificationSearchCnt" parameterType="dexcore.notification.vo.NotificationSearchVO" resultType="int">
+		/*	NotificationDAO.notificationSearchCnt	*/
+		SELECT
+			COUNT(NOTI_ID)	as	totalCnt
+		FROM
+			DC_NOTIFICATION
+		WHERE
+			(USER_ID_KEY	= #{userIdKey}
+			<if test="isAdmin">
+				OR USER_ID_KEY = 'MANAGER'
+				OR USER_ID_KEY = 'ADMIN'
+			</if>
+			<if test="isManager">
+				OR USER_ID_KEY = 'MANAGER'
+			</if>
+			)
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(schKeyValue)">
+				AND MESSAGE like '%' || #{schKeyValue} || '%'
+			</if>
+	</select>
+
+	<select id="notificationReadNoneCnt" parameterType="dexcore.notification.vo.NotificationVO" resultType="int">
+		/*	NotificationDAO.notificationReadNoneCnt	*/
+		SELECT
+			COUNT(A.NOTI_ID)	as	totalCnt
+		FROM
+			DC_NOTIFICATION A
+			LEFT JOIN DC_NOTIFICATION_READ B ON A.NOTI_ID = B.NOTI_ID AND B.READ_USER_KEY = #{userIdKey}
+		WHERE
+			NVL2(B.READ_DATE, 'Y', 'N')		= 'N'
+			AND (A.USER_ID_KEY	= #{userIdKey}
+			<if test="isAdmin">
+				OR A.USER_ID_KEY = 'MANAGER'
+				OR A.USER_ID_KEY = 'ADMIN'
+			</if>
+			<if test="isManager">
+				OR A.USER_ID_KEY = 'MANAGER'
+			</if>
+			)
+			AND B.READ_DATE IS NULL
+	</select>
+
+	<insert id="notificationIns" parameterType="dexcore.notification.vo.NotificationSearchVO">
+		/*	NotificationDAO.notificationIns	*/
+		INSERT INTO
+			DC_NOTIFICATION
+			(
+				NOTI_ID				,
+				USER_ID_KEY 		,
+				FROM_USER_ID_KEY	,
+				MESSAGE				,
+				REGDATE
+			)
+		VALUES(
+			SEQ_DC_NOTIFICATION.NEXTVAL	,
+			#{userIdKey}				,
+			#{fromUserIdKey}			,
+			#{message}					,
+			SYSTIMESTAMP
+		)
+	</insert>
+
+	<insert id="notificationReadIns" parameterType="dexcore.notification.vo.NotificationReadVO">
+		/* NotificationDAO.notificationReadIns */
+		INSERT INTO
+			DC_NOTIFICATION_READ
+		    (
+		     	IDX,
+		     	NOTI_ID,
+		     	READ_USER_KEY,
+		     	READ_DATE
+			)
+		VALUES
+		    (
+		     SEQ_DC_NOTIFICATION_READ.nextval,
+		     #{notiId},
+		     #{readUserKey},
+		     SYSTIMESTAMP
+			)
+	</insert>
+
+	<select id="notificationReadSel" parameterType="dexcore.notification.vo.NotificationReadVO" resultType="dexcore.notification.vo.NotificationReadVO">
+		SELECT
+		    *
+		FROM
+		    DC_NOTIFICATION_READ t1
+		WHERE
+		    t1.NOTI_ID = #{notiId}
+			AND t1.READ_USER_KEY = #{readUserKey}
+	</select>
+
+	<select id="notificationReadLst" parameterType="dexcore.notification.vo.NotificationReadVO" resultType="dexcore.notification.vo.NotificationReadVO">
+		SELECT
+		    *
+		FROM
+		    DC_NOTIFICATION_READ t1
+		WHERE
+		    t1.READ_USER_KEY = #{readUserKey}
+	</select>
+
+</mapper>

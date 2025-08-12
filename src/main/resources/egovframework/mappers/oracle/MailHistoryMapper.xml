@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="MailHistoryDAO">
+
+	<insert id="historyIns" parameterType="dexcore.cmmn.vo.MailHistoryVO">
+		<!-- MailHistoryDAO.historyIns -->
+		INSERT INTO
+			DC_MAIL_HISTORY (
+				IDX,
+				"GROUP",
+				RESULT_CODE,
+				FAIL_RSN,
+				REG_DATE
+			)
+		VALUES (
+		        SEQ_DC_MAIL_SEND.NEXTVAL,
+		        #{group},
+		        #{resultCode},
+		        #{failRsn},
+		        SYSTIMESTAMP
+		)
+	</insert>
+
+</mapper>

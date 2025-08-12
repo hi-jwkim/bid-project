@@ -1,0 +1,363 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="FileDAO">
+
+	<sql id="fileTempColumns">
+		FILE_SN			as	fileSn			,
+		GUBUN			as	gubun			,
+		FILE_ROOT_PATH	as	fileRootPath	,
+		FILE_TEMP_PATH	as	fileTempPath	,
+		FILE_REAL_PATH	as	fileRealPath	,
+		FILE_EXT		as	fileExt			,
+		FILE_TITLE		as	fileTitle		,
+		FILE_NOTE		as	fileNote		,
+		PFILE			as	pfile			,
+		LFILE			as	lfile			,
+		FILE_SIZE		as	fileSize		,
+		INFLOW_TYPE		as	inflowType		,
+		UPLOAD_TYPE		as	uploadType		,
+		REGUSER			as	reguser			,
+		REGDATE			as	regdate
+	</sql>
+
+	<sql id="fileColumns">
+		FILE_SN			as	fileSn			,
+		LINK_ID			as	linkId			,
+		GUBUN			as	gubun			,
+		FILE_ROOT_PATH	as	fileRootPath	,
+		FILE_TEMP_PATH	as	fileTempPath	,
+		FILE_REAL_PATH	as	fileRealPath	,
+		FILE_EXT		as	fileExt			,
+		FILE_TITLE		as	fileTitle		,
+		FILE_NOTE		as	fileNote		,
+		PFILE			as	pfile			,
+		LFILE			as	lfile			,
+		FILE_SIZE		as	fileSize		,
+		AUTHORITY		as	authority		,
+		DOWNLOAD		as	download		,
+		DOWNLOAD_YN		as	downloadYn		,
+		DEL_YN			as	delYn			,
+		INFLOW_TYPE		as	inflowType		,
+		UPLOAD_TYPE		as	uploadType		,
+		UPDUSER			as	upduser			,
+		UPDDATE			as	upddate			,
+		REGUSER			as	reguser			,
+		REGDATE			as	regdate
+	</sql>
+
+	<select id="fileTempSel" parameterType="dexcore.cmmn.vo.FileTempVO" resultType="dexcore.cmmn.vo.FileTempVO">
+		SELECT
+			<include refid="fileTempColumns" />
+		FROM
+			DC_CMMN_FILE_TEMP
+		WHERE
+			FILE_SN	= #{fileSn}
+	</select>
+
+	<insert id="fileTempIns" parameterType="dexcore.cmmn.vo.FileTempVO">
+		INSERT INTO
+			DC_CMMN_FILE_TEMP
+			(
+				FILE_SN			,
+				GUBUN			,
+				FILE_ROOT_PATH	,
+				FILE_TEMP_PATH	,
+				FILE_REAL_PATH	,
+				FILE_EXT		,
+				FILE_TITLE		,
+				FILE_NOTE		,
+				PFILE			,
+				LFILE			,
+				FILE_SIZE		,
+				INFLOW_TYPE		,
+				UPLOAD_TYPE		,
+				REGUSER			,
+				REGDATE
+			)
+		VALUES(
+			#{fileSn}		,
+			#{gubun}		,
+			#{fileRootPath}	,
+			#{fileTempPath}	,
+			#{fileRealPath}	,
+			#{fileExt}		,
+			#{fileTitle}	,
+			#{fileNote}		,
+			#{pfile}		,
+			#{lfile}		,
+			#{fileSize}		,
+			#{inflowType}	,
+			#{uploadType}	,
+			#{reguser}		,
+			SYSTIMESTAMP
+		)
+	</insert>
+
+	<select id="fileSearchLst" parameterType="dexcore.cmmn.vo.FileSearchVO" resultType="dexcore.cmmn.vo.FileSearchVO">
+		SELECT
+			*
+		FROM
+		(
+			SELECT
+				<include refid="fileColumns" />
+			FROM
+				DC_CMMN_FILE
+			WHERE
+				DEL_YN = 'N'
+			<choose>
+				<when test="uploadType == '03'">
+					AND UPLOAD_TYPE = '03' AND
+					<choose>
+						<when test="linkId == null">
+							LINK_ID IS NULL
+						</when>
+						<otherwise>
+							LINK_ID	= #{linkId}
+						</otherwise>
+					</choose>
+				</when>
+				<otherwise>
+					AND UPLOAD_TYPE IN('01','02')				
+				</otherwise>
+			</choose>
+			<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(schKeyValue)">
+				AND 
+				<choose>
+					<when test="schKeyWord == 'fileNm'">
+						LFILE 
+					</when>
+					<otherwise>
+					</otherwise>
+				</choose>
+				LIKE '%' || #{schKeyValue} || '%'
+			</if>
+			ORDER BY
+				REGDATE DESC
+		)
+		WHERE
+			ROWNUM BETWEEN #{firstIndex} AND #{lastIndex}
+	</select>
+
+	<select id="fileSearchCnt" parameterType="dexcore.cmmn.vo.FileSearchVO" resultType="int">
+		SELECT
+			COUNT(FILE_SN)	as	totalCnt
+		FROM
+			DC_CMMN_FILE
+		WHERE
+			DEL_YN = 'N'
+		<choose>
+			<when test="uploadType == '03'">
+				AND UPLOAD_TYPE = '03' AND
+				<choose>
+					<when test="linkId == null">
+						LINK_ID IS NULL
+					</when>
+					<otherwise>
+						LINK_ID	= #{linkId}
+					</otherwise>
+				</choose>
+			</when>
+			<otherwise>
+				AND UPLOAD_TYPE IN('01','02')				
+			</otherwise>
+		</choose>
+		<if test="@org.apache.commons.lang3.StringUtils@isNotEmpty(schKeyValue)">
+			AND 
+			<choose>
+				<when test="schKeyWord == 'fileNm'">
+					LFILE 
+				</when>
+				<otherwise>
+				</otherwise>
+			</choose>
+			LIKE '%' || #{schKeyValue} || '%'
+		</if>
+	</select>
+
+	<select id="fileLst" parameterType="dexcore.cmmn.vo.FileVO" resultType="dexcore.cmmn.vo.FileVO">
+		SELECT
+			<include refid="fileColumns" />
+		FROM
+			DC_CMMN_FILE
+		WHERE
+			DEL_YN	= 'N' AND
+			<choose>
+				<when test="arrLinkId != null">
+					LINK_ID IN
+			        <foreach collection="arrLinkId" item="item" index="index" open="(" close=")" separator=",">
+						<if test="item != null">
+							'${item}'
+						</if>
+			        </foreach>
+				</when>
+				<otherwise>
+					LINK_ID = #{linkId}
+				</otherwise>
+			</choose>
+		ORDER BY
+			REGDATE ASC
+	</select>
+
+	<select id="fileGalleryLst" parameterType="dexcore.cmmn.vo.FileVO" resultType="dexcore.cmmn.vo.FileVO">
+		SELECT
+			<include refid="fileColumns" />
+		FROM
+			DC_CMMN_FILE
+		WHERE
+			DEL_YN	= 'N'	AND
+			GUBUN	= '99'	AND
+			LINK_ID IN
+	        <foreach collection="arrLinkId" item="item" index="index" open="(" close=")" separator=",">
+				<if test="item != null">
+					'${item}'
+				</if>
+	        </foreach>
+		ORDER BY
+			REGDATE ASC
+	</select>
+
+	<select id="fileSel" parameterType="dexcore.cmmn.vo.FileVO" resultType="dexcore.cmmn.vo.FileVO">
+		SELECT
+			<include refid="fileColumns" />
+		FROM
+			DC_CMMN_FILE
+		WHERE
+			LINK_ID = #{linkId}	AND
+			FILE_SN	= #{fileSn}	AND
+			DEL_YN	= 'N'
+	</select>
+
+	<select id="fileUniqueSel" parameterType="dexcore.cmmn.vo.FileVO" resultType="dexcore.cmmn.vo.FileVO">
+		SELECT
+			<include refid="fileColumns" />
+		FROM
+			DC_CMMN_FILE
+		WHERE
+			FILE_SN	= #{fileSn}	AND
+			DEL_YN	= 'N'
+	</select>
+
+	<select id="fileImageSel" parameterType="dexcore.cmmn.vo.FileVO" resultType="dexcore.cmmn.vo.FileVO">
+		SELECT
+			<include refid="fileColumns" />
+		FROM
+			DC_CMMN_FILE
+		WHERE
+			LINK_ID = #{linkId}	AND
+			GUBUN	= #{gubun}	AND
+			DEL_YN	= 'N'
+	</select>
+
+	<insert id="fileIns" parameterType="dexcore.cmmn.vo.FileVO">
+		INSERT INTO
+			DC_CMMN_FILE
+			(
+				FILE_SN			,
+				LINK_ID			,
+				GUBUN			,
+				FILE_ROOT_PATH	,
+				FILE_TEMP_PATH	,
+				FILE_REAL_PATH	,
+				FILE_EXT		,
+				FILE_TITLE		,
+				FILE_NOTE		,
+				PFILE			,
+				LFILE			,
+				FILE_SIZE		,
+				AUTHORITY		,
+				DOWNLOAD		,
+				DOWNLOAD_YN		,
+				DEL_YN			,
+				INFLOW_TYPE		,
+				UPLOAD_TYPE		,
+				UPDUSER			,
+				UPDDATE			,
+				REGUSER			,
+				REGDATE
+			)
+		VALUES(
+			#{fileSn}		,
+			#{linkId}		,
+			#{gubun}		,
+			#{fileRootPath}	,
+			#{fileTempPath}	,
+			#{fileRealPath}	,
+			#{fileExt}		,
+			#{fileTitle}	,
+			#{fileNote}		,
+			#{pfile}		,
+			#{lfile}		,
+			#{fileSize}		,
+			'N'				,
+			0				,
+			'Y'				,
+			'N'				,
+			#{inflowType}	,
+			#{uploadType}	,
+			#{upduser}		,
+			SYSTIMESTAMP	,
+			#{reguser}		,
+			SYSTIMESTAMP
+		)
+	</insert>
+
+	<update id="fileUpd" parameterType="dexcore.cmmn.vo.FileVO">
+		UPDATE
+			DC_CMMN_FILE
+		SET
+			FILE_SN			=	#{newFileSn}	,
+			FILE_ROOT_PATH	=	#{fileRootPath}	,
+			FILE_TEMP_PATH	=	#{fileTempPath}	,
+			FILE_REAL_PATH	=	#{fileRealPath}	,
+			FILE_EXT		=	#{fileExt}		,
+			FILE_TITLE		=	#{fileTitle}	,
+			FILE_NOTE		=	#{fileNote}		,
+			PFILE			=	#{pfile}		,
+			LFILE			=	#{lfile}		,
+			FILE_SIZE		=	#{fileSize}		,
+			AUTHORITY		=	'N'				,
+			INFLOW_TYPE		=	#{inflowType}	,
+			UPLOAD_TYPE		=	#{uploadType}	,
+			UPDUSER			=	#{upduser}		,
+			UPDDATE			=	SYSTIMESTAMP
+		WHERE
+			LINK_ID			=	#{linkId}	AND
+			FILE_SN			=	#{fileSn}
+	</update>
+
+	<update id="fileDownloadYnUpd" parameterType="dexcore.cmmn.vo.FileVO">
+		UPDATE
+			DC_CMMN_FILE
+		SET
+			DOWNLOAD_YN		=	#{downloadYn}	,
+			UPDUSER			=	#{upduser}		,
+			UPDDATE			=	SYSTIMESTAMP
+		WHERE
+			LINK_ID			=	#{linkId}	AND
+			FILE_SN			=	#{fileSn}
+	</update>
+
+	<update id="fileDownloadIncreaseUpd" parameterType="dexcore.cmmn.vo.FileVO">
+		UPDATE
+			DC_CMMN_FILE
+		SET
+			DOWNLOAD		= DOWNLOAD + 1
+		WHERE
+			LINK_ID			=	#{linkId}	AND
+			FILE_SN			=	#{fileSn}
+	</update>
+		
+	<update id="fileDel" parameterType="dexcore.cmmn.vo.FileVO">
+		UPDATE
+			DC_CMMN_FILE
+		SET
+			DEL_YN	=	'Y'				,
+			UPDUSER	=	#{upduser}		,
+			UPDDATE	=	SYSTIMESTAMP
+		WHERE
+			LINK_ID	= #{linkId}	AND
+			FILE_SN = #{fileSn}
+	</update>
+		
+</mapper>
